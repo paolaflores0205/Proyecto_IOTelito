@@ -258,9 +258,10 @@
                     android:background="@color/io_border" />
 
                 <include android:id="@+id/taxista_row_avisos" layout="@layout/item_perfil_menu_row" />
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/io_border" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/io_border" android:visibility="gone" />
                 <include
                     android:id="@+id/row_soporte"
+                    android:visibility="gone"
                     layout="@layout/item_perfil_menu_row" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

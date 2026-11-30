@@ -41,8 +41,7 @@ public class HabitacionesActivity extends AppCompatActivity {
         binding.toolbar.tvTitle.setText(R.string.hoteladmin_titulo_habitaciones);
         binding.toolbar.ivBack.setOnClickListener(v -> finish());
 
-        binding.tvFiltrar.setOnClickListener(v ->
-                Toast.makeText(this, R.string.hoteladmin_proximamente, Toast.LENGTH_SHORT).show());
+        binding.tvFiltrar.setVisibility(android.view.View.GONE);
 
         binding.fabAdd.setOnClickListener(v -> abrirFormulario(-1));
         adapter = new HabitacionesAdapter(new HabitacionesAdapter.OnHabitacionActionListener() {

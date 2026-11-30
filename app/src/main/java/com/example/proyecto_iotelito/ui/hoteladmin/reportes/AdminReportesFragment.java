@@ -75,11 +75,10 @@ public class AdminReportesFragment extends Fragment {
         binding.deltaIngresos.setText("Cierres registrados; sin cargo bancario");
         binding.deltaReservas.setText("Llegadas del período");
         binding.deltaOcupacion.setText("Estimada con inventario actual");
-        binding.deltaServicios.setText("Sin consumos registrados");
         binding.graphTitle.setText("Importes de cierres por tramo del período");
         binding.tvVerDetalle.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Datos del reporte")
-                .setMessage("Importes: comprobantes de checkout registrados en el período, no pagos bancarios.\nReservas: llegadas del período.\nOcupación estimada: noches reservadas / habitaciones actuales × días.\nLos servicios del catálogo no son ventas: aún no existe un registro de consumos remoto. Horarios de Lima.")
+                .setMessage("Importes: comprobantes de checkout registrados en el período, no pagos bancarios.\nReservas: llegadas del período.\nOcupación estimada: noches reservadas / habitaciones actuales × días.\nServicios vendidos: los que el hotel marcó como consumidos al cobrar cada checkout, ordenados de menor a mayor ingreso.\nHorarios de Lima.")
                 .setPositiveButton("Entendido", null).show());
         binding.chipGroupPeriodo.setOnCheckedStateChangeListener((group, ids) -> renderRemote());
         binding.ivMesPrev.setOnClickListener(v -> move(-1));
@@ -113,6 +112,7 @@ public class AdminReportesFragment extends Fragment {
         info.setText(error != null ? error : !ready ? "Consultando datos del hotel…" : "Sin servicios consumidos en este período.");
         binding.llServicios.addView(info);
         binding.tvServicios.setText("—");
+        binding.deltaServicios.setText(ready ? "" : "Consultando…");
         if (!ready) {
             binding.tvIngresos.setText("—"); binding.tvReservas.setText("—"); binding.tvOcupacion.setText("—");
             pintarRemoteBarras(new double[4]); return;
@@ -125,6 +125,7 @@ public class AdminReportesFragment extends Fragment {
         pintarRemoteBarras(r.buckets);
         // Ingresos por servicio adicional registrados en los cierres, ordenados de menor a mayor.
         binding.tvServicios.setText(String.valueOf(r.servicesSold));
+        binding.deltaServicios.setText(r.servicesSold == 0 ? "Sin consumos en el período" : "Marcados al cobrar el checkout");
         if (!r.serviceIncome.isEmpty()) pintarServicios(r.serviceIncome);
     }
     private void pintarRemoteBarras(double[] values) {
@@ -159,7 +160,7 @@ public class AdminReportesFragment extends Fragment {
             item.tvNombre.setText(getString(R.string.hoteladmin_reportes_servicio_rank,
                     i + 1, servicio.concepto));
             item.tvMonto.setText(getString(R.string.hoteladmin_moneda,
-                    String.format(Locale.US, "%,.0f", servicio.monto)));
+                    String.format(Locale.US, "%,.2f", servicio.monto)));
             // El servicio con mayor ingreso (el último, por el orden ascendente) se resalta.
             if (i == servicios.size() - 1) {
                 item.tvMonto.setTextColor(ContextCompat.getColor(requireContext(), R.color.io_teal));

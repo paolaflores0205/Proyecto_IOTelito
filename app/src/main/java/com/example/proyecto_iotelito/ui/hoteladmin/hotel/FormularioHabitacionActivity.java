@@ -45,8 +45,8 @@ public class FormularioHabitacionActivity extends AppCompatActivity {
         binding.spTipo.setAdapter(adapter);
 
         binding.toolbar.ivBack.setOnClickListener(v -> finish());
-        binding.boxFoto.setOnClickListener(v ->
-                Toast.makeText(this, R.string.hoteladmin_proximamente, Toast.LENGTH_SHORT).show());
+        // Las habitaciones no llevan foto propia (el plan pide tipo, capacidad, área y precio).
+        binding.boxFoto.setVisibility(android.view.View.GONE);
 
         if (FirebaseHotelAdminRepository.remote(this)) remote = new FirebaseHotelAdminRepository(this);
         habitacionId = getIntent().getIntExtra(EXTRA_HABITACION_ID, -1);

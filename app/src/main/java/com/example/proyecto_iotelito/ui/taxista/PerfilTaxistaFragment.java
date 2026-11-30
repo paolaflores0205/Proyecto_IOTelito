@@ -72,10 +72,6 @@ public class PerfilTaxistaFragment extends Fragment {
         rowEditarFoto.setOnClickListener(v ->
                 startActivity(new Intent(getActivity(), EditarFotoTaxistaActivity.class)));
 
-        View rowSoporte = view.findViewById(R.id.row_soporte);
-        ((ImageView) rowSoporte.findViewById(R.id.iv_icono)).setImageResource(R.drawable.ic_mail);
-        ((TextView) rowSoporte.findViewById(R.id.tv_label)).setText(R.string.taxi_menu_soporte);
-        rowSoporte.setOnClickListener(v -> mostrarProximamente());
 
         view.findViewById(R.id.tv_cerrar_sesion).setOnClickListener(v -> {
             TaxistaLocationService.stop(requireContext());
@@ -92,9 +88,5 @@ public class PerfilTaxistaFragment extends Fragment {
         View row = parent.findViewById(rowId);
         ((TextView) row.findViewById(R.id.tv_label)).setText(labelRes);
         ((TextView) row.findViewById(R.id.tv_value)).setText(value);
-    }
-
-    private void mostrarProximamente() {
-        Toast.makeText(getContext(), R.string.taxi_toast_proximamente, Toast.LENGTH_SHORT).show();
     }
 }
