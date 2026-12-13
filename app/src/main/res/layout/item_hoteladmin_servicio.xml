@@ -78,7 +78,7 @@
                     android:id="@+id/tv_precio"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/io_teal"
+                    android:textColor="@color/hoteladmin_accent_text"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     tools:text="S/ 45" />
@@ -100,19 +100,19 @@
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/tv_editar"
+                    android:minWidth="48dp" android:minHeight="48dp" android:gravity="center" android:id="@+id/tv_editar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="?attr/selectableItemBackground"
                     android:paddingHorizontal="4dp"
                     android:paddingVertical="2dp"
                     android:text="@string/hoteladmin_editar"
-                    android:textColor="@color/io_teal"
+                    android:textColor="@color/hoteladmin_accent_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_eliminar"
+                    android:minWidth="48dp" android:minHeight="48dp" android:gravity="center" android:id="@+id/tv_eliminar"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="18dp"

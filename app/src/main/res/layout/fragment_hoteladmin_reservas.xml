@@ -36,32 +36,25 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:scrollbars="none">
-        <com.google.android.material.chip.ChipGroup
+    <com.google.android.material.chip.ChipGroup
             android:id="@+id/chip_group_fecha"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            app:singleLine="false"
             app:selectionRequired="true"
             app:singleSelection="true">
             <com.google.android.material.chip.Chip android:id="@+id/chip_todas_fechas" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_todas" />
             <com.google.android.material.chip.Chip android:id="@+id/chip_hoy" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_hoy" />
             <com.google.android.material.chip.Chip android:id="@+id/chip_semana" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_semana" />
         </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
 
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:scrollbars="none">
-        <com.google.android.material.chip.ChipGroup
+    <com.google.android.material.chip.ChipGroup
             android:id="@+id/chip_group_estado"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            app:singleLine="false"
             app:selectionRequired="true"
             app:singleSelection="true">
             <com.google.android.material.chip.Chip android:id="@+id/chip_todos_estados" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_todos_estados" />
@@ -69,7 +62,6 @@
             <com.google.android.material.chip.Chip android:id="@+id/chip_hospedados" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_hospedados" />
             <com.google.android.material.chip.Chip android:id="@+id/chip_checkout" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_estado_checkout" />
         </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
 
     <TextView
         android:id="@+id/tv_cantidad"

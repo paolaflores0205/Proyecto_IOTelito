@@ -30,6 +30,7 @@
                 android:layout_gravity="top|start"
                 android:layout_margin="6dp"
                 android:background="@drawable/bg_badge_teal"
+                android:backgroundTint="@color/hoteladmin_accent_text"
                 android:paddingHorizontal="7dp"
                 android:paddingVertical="3dp"
                 android:text="@string/hoteladmin_principal"
@@ -47,19 +48,19 @@
         android:paddingVertical="5dp">
 
         <TextView
-            android:id="@+id/tv_reemplazar"
+            android:minWidth="48dp" android:minHeight="48dp" android:gravity="center" android:id="@+id/tv_reemplazar"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
             android:text="@string/hoteladmin_reemplazar"
-            android:textColor="@color/io_teal"
+            android:textColor="@color/hoteladmin_accent_text"
             android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tv_eliminar"
+            android:minWidth="48dp" android:minHeight="48dp" android:gravity="center" android:id="@+id/tv_eliminar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="true"

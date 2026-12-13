@@ -177,9 +177,14 @@ public class AdminChatActivity extends AppCompatActivity {
         burbuja.setTextColor(ContextCompat.getColor(this,
                 mensaje.deHuesped ? R.color.io_text_primary : R.color.white));
 
+        if (!mensaje.deHuesped) {
+            burbuja.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.hoteladmin_accent_text)));
+        }
+
         TextView hora = new TextView(this);
         hora.setText(mensaje.hora);
-        hora.setTextColor(ContextCompat.getColor(this, R.color.io_text_muted));
+        hora.setTextColor(ContextCompat.getColor(this, R.color.io_text_secondary));
         hora.setTextSize(10f);
         hora.setTypeface(null, Typeface.NORMAL);
         hora.setPadding(dp(4), dp(2), dp(4), 0);

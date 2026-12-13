@@ -74,7 +74,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <TextView android:id="@+id/tv_aviso" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_info_box_teal" android:drawablePadding="7dp" android:padding="12dp" android:text="@string/hoteladmin_aviso_notificacion_cobro" android:textColor="@color/io_text_secondary" android:textSize="12sp" app:drawableStartCompat="@drawable/ic_info_outline" app:drawableTint="@color/io_teal" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_confirmar" style="@style/Widget.IoTelito.Button.Primary" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="16dp" android:layout_marginBottom="16dp" android:text="@string/hoteladmin_confirmar_checkout" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_confirmar" style="@style/Widget.IoTelito.Admin.Button.Primary" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="16dp" android:layout_marginBottom="16dp" android:text="@string/hoteladmin_confirmar_checkout" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
