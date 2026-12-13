@@ -64,8 +64,8 @@
                 <TextView android:id="@+id/tv_en_traslado" style="@style/HotelAdminTaxiStep" android:text="@string/hoteladmin_taxi_en_traslado" />
                 <TextView android:id="@+id/tv_finalizado" style="@style/HotelAdminTaxiStep" android:text="@string/hoteladmin_taxi_finalizado" />
             </LinearLayout>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_contactar" style="@style/Widget.IoTelito.Button.Primary" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="18dp" android:text="@string/hoteladmin_taxi_contactar" app:icon="@drawable/ic_phone" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_ver_reserva" style="@style/Widget.IoTelito.Button.Outline" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="8dp" android:layout_marginBottom="16dp" android:text="@string/hoteladmin_ver_reserva" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_contactar" style="@style/Widget.IoTelito.Admin.Button.Primary" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="18dp" android:text="@string/hoteladmin_taxi_contactar" app:icon="@drawable/ic_phone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_ver_reserva" style="@style/Widget.IoTelito.Admin.Button.Outline" android:layout_width="match_parent" android:layout_height="50dp" android:layout_marginTop="8dp" android:layout_marginBottom="16dp" android:text="@string/hoteladmin_ver_reserva" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -115,7 +115,9 @@ public class AdminReportesFragment extends Fragment {
         binding.deltaServicios.setText(ready ? "" : "Consultando…");
         if (!ready) {
             binding.tvIngresos.setText("—"); binding.tvReservas.setText("—"); binding.tvOcupacion.setText("—");
-            pintarRemoteBarras(new double[4]); return;
+            pintarRemoteBarras(new double[4]);
+            binding.tvGraphEmpty.setText(error != null ? R.string.hoteladmin_graph_unavailable : R.string.hoteladmin_graph_loading);
+            return;
         }
         com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.Report r =
                 com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.report(bookings,receipts,rooms,date,kind);
@@ -130,6 +132,9 @@ public class AdminReportesFragment extends Fragment {
     }
     private void pintarRemoteBarras(double[] values) {
         View[] bars = {binding.barSem1,binding.barSem2,binding.barSem3,binding.barSem4};
+        boolean hasIncome = false;
+        for (double value : values) if (value > 0) hasIncome = true;
+        mostrarEstadoGrafico(hasIncome);
         double max = 1; for (double value : values) max = Math.max(max,value);
         for (int i=0;i<4;i++) {
             ViewGroup.LayoutParams params = bars[i].getLayoutParams(); params.height = dp((int)Math.round(96*values[i]/max));
@@ -140,6 +145,9 @@ public class AdminReportesFragment extends Fragment {
     /** Ajusta la altura de las barras proporcionalmente al mayor ingreso semanal. */
     private void pintarBarras(int[] semanas) {
         View[] barras = {binding.barSem1, binding.barSem2, binding.barSem3, binding.barSem4};
+        boolean hasIncome = false;
+        for (int value : semanas) if (value > 0) hasIncome = true;
+        mostrarEstadoGrafico(hasIncome);
         int max = 1;
         for (int valor : semanas) max = Math.max(max, valor);
         for (int i = 0; i < barras.length && i < semanas.length; i++) {
@@ -163,10 +171,17 @@ public class AdminReportesFragment extends Fragment {
                     String.format(Locale.US, "%,.2f", servicio.monto)));
             // El servicio con mayor ingreso (el último, por el orden ascendente) se resalta.
             if (i == servicios.size() - 1) {
-                item.tvMonto.setTextColor(ContextCompat.getColor(requireContext(), R.color.io_teal));
+                item.tvMonto.setTextColor(ContextCompat.getColor(requireContext(), R.color.hoteladmin_accent_text));
             }
             binding.llServicios.addView(item.getRoot());
         }
+    }
+
+    private void mostrarEstadoGrafico(boolean hasIncome) {
+        binding.graphBars.setVisibility(hasIncome ? View.VISIBLE : View.GONE);
+        binding.graphLabels.setVisibility(hasIncome ? View.VISIBLE : View.GONE);
+        binding.tvGraphEmpty.setVisibility(hasIncome ? View.GONE : View.VISIBLE);
+        binding.tvGraphEmpty.setText(R.string.hoteladmin_graph_empty);
     }
 
     private void avisoDemo() {

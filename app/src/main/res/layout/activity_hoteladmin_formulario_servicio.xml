@@ -54,7 +54,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/hoteladmin_subir_foto_serv"
-                    android:textColor="@color/io_teal"
+                    android:textColor="@color/hoteladmin_accent_text"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -155,7 +155,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_guardar"
-                style="@style/Widget.IoTelito.Button.Primary"
+                style="@style/Widget.IoTelito.Admin.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"

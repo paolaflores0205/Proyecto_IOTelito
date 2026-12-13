@@ -52,7 +52,8 @@ public class IoTelitoApplication extends Application implements Application.Acti
         }
         boolean hasBottomNavigation = bottomNavigation != null;
         View navigationView = bottomNavigation;
-        boolean hasAdminChat = activity.findViewById(R.id.hoteladmin_chat_root) != null
+        boolean hasChat = activity.findViewById(R.id.hoteladmin_chat_root) != null
+                || activity instanceof com.example.proyecto_iotelito.ui.reservas.ChatHotelActivity
                 || activity instanceof com.example.proyecto_iotelito.ui.taxista.ChatPasajeroTaxistaActivity;
         boolean hasPaymentForm = activity.findViewById(R.id.scroll_confirmacion) != null;
         boolean hasProfileForm = activity.findViewById(R.id.scroll_editar_perfil) != null;
@@ -77,7 +78,7 @@ public class IoTelitoApplication extends Application implements Application.Acti
             if (hideNavigationForKeyboard && navigationView != null) {
                 navigationView.setVisibility(keyboardVisible ? View.GONE : View.VISIBLE);
             }
-            if (keyboardVisible && (hasAdminChat || hasPaymentForm || hasProfileForm || hasRegistrationForm || isSuperadmin)) {
+            if (keyboardVisible && (hasChat || hasPaymentForm || hasProfileForm || hasRegistrationForm || isSuperadmin)) {
                 // El IME ya incluye la zona inferior: no sumar también la barra de navegación.
                 // Sin teclado, el menú ya reserva la barra con su margen: no duplicarlo aquí.
                 bottomInset = Math.max(safeInsets.bottom,

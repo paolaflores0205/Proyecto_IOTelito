@@ -62,7 +62,7 @@
         android:layout_margin="16dp"
         android:contentDescription="@string/hoteladmin_agregar_servicio"
         android:src="@drawable/ic_add"
-        app:backgroundTint="@color/io_teal"
+        app:backgroundTint="@color/hoteladmin_accent_text"
         app:tint="@color/white" />
 
 </FrameLayout>

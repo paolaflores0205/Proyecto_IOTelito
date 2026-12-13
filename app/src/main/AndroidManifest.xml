@@ -271,6 +271,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.hoteladmin.hotel.PerfilHotelAdminActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.hoteladmin.HotelAdminMainActivity" />
+
+        <activity
             android:name=".ui.hoteladmin.hotel.HabitacionesActivity"
             android:exported="false"
             android:parentActivityName=".ui.hoteladmin.HotelAdminMainActivity" />

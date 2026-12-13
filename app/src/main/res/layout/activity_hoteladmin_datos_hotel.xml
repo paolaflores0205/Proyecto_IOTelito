@@ -169,7 +169,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_fotos"
-                style="@style/Widget.IoTelito.Button.Outline"
+                style="@style/Widget.IoTelito.Admin.Button.Outline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
@@ -177,7 +177,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_guardar"
-                style="@style/Widget.IoTelito.Button.Primary"
+                style="@style/Widget.IoTelito.Admin.Button.Primary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"

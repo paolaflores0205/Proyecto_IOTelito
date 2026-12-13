@@ -44,7 +44,7 @@
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="4dp"
                 android:text="@string/hoteladmin_filtrar"
-                android:textColor="@color/io_teal"
+                android:textColor="@color/hoteladmin_accent_text"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 app:drawableStartCompat="@drawable/ic_tune"
@@ -86,7 +86,7 @@
         android:layout_margin="16dp"
         android:contentDescription="@string/hoteladmin_agregar_habitacion"
         android:src="@drawable/ic_add"
-        app:backgroundTint="@color/io_teal"
+        app:backgroundTint="@color/hoteladmin_accent_text"
         app:tint="@color/white" />
 
 </FrameLayout>

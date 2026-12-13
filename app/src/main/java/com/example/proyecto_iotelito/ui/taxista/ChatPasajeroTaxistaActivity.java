@@ -74,6 +74,12 @@ public class ChatPasajeroTaxistaActivity extends AppCompatActivity {
 
         mensajesContainer = findViewById(R.id.mensajes_container);
         scrollMensajes = findViewById(R.id.scroll_mensajes);
+        scrollMensajes.addOnLayoutChangeListener((v, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top < oldBottom - oldTop) {
+                scrollMensajes.post(() -> scrollMensajes.fullScroll(View.FOCUS_DOWN));
+            }
+        });
 
         estado = findViewById(R.id.tv_taxi_chat_presence);
         entrada = findViewById(R.id.et_mensaje);

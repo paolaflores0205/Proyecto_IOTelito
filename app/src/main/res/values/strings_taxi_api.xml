@@ -24,7 +24,6 @@
     <string name="chat_hotel_solo_lectura">Estadía finalizada · Chat solo lectura</string>
     <string name="servicio_gratuito">Gratuito</string>
     <string name="sin_disponibilidad_fechas_huespedes">No hay habitaciones disponibles para estas fechas y huéspedes. Prueba con otras fechas o cambia el número de huéspedes.</string>
-    <string name="hoteladmin_filtro_todas">Todas</string>
     <string name="hoteladmin_filtro_finalizadas">Finalizadas</string>
     <string name="hoteladmin_taxi_sin_solicitud">Esta reserva aún no tiene una solicitud de taxi al aeropuerto.</string>
 </resources>

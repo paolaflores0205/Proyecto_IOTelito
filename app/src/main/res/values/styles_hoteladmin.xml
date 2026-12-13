@@ -1,0 +1,16 @@
+<resources>
+    <color name="hoteladmin_accent_text">#007F70</color>
+    <style name="Widget.IoTelito.Admin.Button.Primary" parent="Widget.IoTelito.Button.Primary">
+        <item name="backgroundTint">@color/hoteladmin_accent_text</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+    <style name="Widget.IoTelito.Admin.Button.Outline" parent="Widget.IoTelito.Button.Outline">
+        <item name="strokeColor">@color/hoteladmin_accent_text</item>
+        <item name="android:textColor">@color/hoteladmin_accent_text</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+    <string name="hoteladmin_graph_empty">No hay ingresos registrados en este período.</string>
+    <string name="hoteladmin_graph_loading">Consultando ingresos del período…</string>
+    <string name="hoteladmin_graph_unavailable">No se pudieron cargar los ingresos del período.</string>
+</resources>

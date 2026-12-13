@@ -1,0 +1,13 @@
+<resources>
+    <string name="hoteladmin_abrir_perfil">Abrir mi perfil</string>
+    <string name="hoteladmin_perfil_titulo">Mi perfil</string>
+    <string name="hoteladmin_perfil_rol">Administrador de hotel</string>
+    <string name="hoteladmin_perfil_datos">Datos de la cuenta</string>
+    <string name="hoteladmin_perfil_correo">Correo electrónico</string>
+    <string name="hoteladmin_perfil_rol_etiqueta">Rol</string>
+    <string name="hoteladmin_perfil_hotel">Hotel asignado</string>
+    <string name="hoteladmin_perfil_sin_dato">No disponible</string>
+    <string name="hoteladmin_perfil_confirmar_salida">¿Cerrar sesión?</string>
+    <string name="hoteladmin_perfil_mensaje_salida">Volverás a la pantalla de inicio de sesión.</string>
+    <string name="hoteladmin_perfil_cancelar">Cancelar</string>
+</resources>

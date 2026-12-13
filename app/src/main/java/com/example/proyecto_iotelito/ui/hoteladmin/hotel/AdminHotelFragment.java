@@ -50,6 +50,8 @@ public class AdminHotelFragment extends Fragment {
             binding.cardDatos.setEnabled(false); binding.cardHabitaciones.setEnabled(false); binding.cardServicios.setEnabled(false);
             return;
         }
+        binding.btnPerfil.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), PerfilHotelAdminActivity.class)));
         if (remoteMode) configureRemote();
         else SuperadminRepository.getInstance(requireContext()).hotel(HotelAdminSampleData.HOTEL_ID)
                 .observe(getViewLifecycleOwner(), hotel -> {
@@ -74,6 +76,9 @@ public class AdminHotelFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (binding == null) return;
+        com.example.proyecto_iotelito.model.auth.AuthenticatedUser account = SessionRepository.obtener(requireContext());
+        binding.btnPerfil.setText(PerfilHotelAdminActivity.initials(
+                account != null ? account.getDisplayName() : HotelAdminSampleData.adminNombre));
         if (remoteMode) return;
         HotelAdminSampleData.ResumenHoy resumen = HotelAdminSampleData.resumenHoy();
         binding.tvSaludo.setText(getString(R.string.hoteladmin_saludo, HotelAdminSampleData.adminNombre));
@@ -99,12 +104,6 @@ public class AdminHotelFragment extends Fragment {
         binding.tvSalidas.setText("—"); binding.tvIngresos.setText("—");
         binding.tvComparacionIngresos.setVisibility(View.GONE);
         binding.tvDisponibles.setText("—");
-        binding.btnCerrarSesion.setVisibility(View.VISIBLE);
-        binding.btnCerrarSesion.setOnClickListener(v -> {
-            SessionRepository.cerrar(requireContext());
-            startActivity(new Intent(requireContext(), com.example.proyecto_iotelito.ui.auth.LoginActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-        });
         repository.observeHotel().observe(getViewLifecycleOwner(), state -> {
             binding.cardDatos.setEnabled(state.data != null);
             binding.cardHabitaciones.setEnabled(state.data != null);

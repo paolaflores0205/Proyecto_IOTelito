@@ -39,8 +39,11 @@ public class FormularioHabitacionActivity extends AppCompatActivity {
         binding = ActivityHoteladminFormularioHabitacionBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.hoteladmin_tipos_habitacion, android.R.layout.simple_spinner_item);
+        // Lista modificable: si la habitación tiene un tipo que no está en el catálogo
+        // (por ejemplo "Suite Familiar"), precargar() lo agrega en vez de cambiarlo.
+        ArrayAdapter<CharSequence> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
+                new java.util.ArrayList<>(java.util.Arrays.asList(
+                        getResources().getTextArray(R.array.hoteladmin_tipos_habitacion))));
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         binding.spTipo.setAdapter(adapter);
 
@@ -68,7 +71,11 @@ public class FormularioHabitacionActivity extends AppCompatActivity {
     }
 
     private void precargar(Habitacion h, ArrayAdapter<CharSequence> adapter) {
-        int pos = adapter.getPosition(h.tipo);
+        int pos = posicionTipo(adapter, h.tipo);
+        if (pos < 0 && h.tipo != null && !h.tipo.trim().isEmpty()) {
+            adapter.insert(h.tipo.trim(), 0);
+            pos = 0;
+        }
         if (pos >= 0) binding.spTipo.setSelection(pos);
         binding.etCodigo.setText(h.nombreCodigo);
         binding.etArea.setText(String.valueOf(h.areaM2));
@@ -151,6 +158,17 @@ public class FormularioHabitacionActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.hoteladmin_habitacion_guardada, Toast.LENGTH_SHORT).show();
             finish();
         });
+    }
+
+    /** Busca el tipo sin distinguir mayúsculas ni espacios sobrantes. */
+    private static int posicionTipo(ArrayAdapter<CharSequence> adapter, String tipo) {
+        if (tipo == null) return -1;
+        String buscado = tipo.trim();
+        for (int i = 0; i < adapter.getCount(); i++) {
+            CharSequence item = adapter.getItem(i);
+            if (item != null && item.toString().equalsIgnoreCase(buscado)) return i;
+        }
+        return -1;
     }
 
     private int parseInt(String value, int fallback) {

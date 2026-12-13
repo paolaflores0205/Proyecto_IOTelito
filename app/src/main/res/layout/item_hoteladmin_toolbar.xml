@@ -11,9 +11,9 @@
     android:paddingVertical="16dp">
 
     <ImageView
-        android:id="@+id/iv_back"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:padding="12dp" android:id="@+id/iv_back"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:src="@drawable/ic_arrow_back"
         android:tint="@color/white"
         android:clickable="true"
@@ -26,9 +26,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="6dp"
         android:ellipsize="end"
-        android:maxLines="1"
+        android:maxLines="2"
         android:textColor="@color/white"
         android:textSize="18sp"
         android:textStyle="bold" />

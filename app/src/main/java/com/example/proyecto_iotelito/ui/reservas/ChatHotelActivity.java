@@ -57,6 +57,12 @@ public class ChatHotelActivity extends AppCompatActivity {
 
         mensajesContainer = findViewById(R.id.mensajes_container);
         scrollMensajes = findViewById(R.id.scroll_mensajes);
+        scrollMensajes.addOnLayoutChangeListener((v, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top < oldBottom - oldTop) {
+                scrollMensajes.post(() -> scrollMensajes.fullScroll(View.FOCUS_DOWN));
+            }
+        });
 
         boolean online = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null;
         List<Mensaje> historial = online ? java.util.Collections.emptyList() : SampleData.chatDeConversacion(conversacionId, hotel.name);

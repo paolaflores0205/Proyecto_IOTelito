@@ -37,8 +37,11 @@ public class PerfilTaxistaFragment extends Fragment {
 
         com.example.proyecto_iotelito.model.auth.AuthenticatedUser usuario =
                 com.example.proyecto_iotelito.data.SessionRepository.obtener(requireContext());
-        String nombre = usuario == null ? "" : usuario.getDisplayName();
-        ((TextView) view.findViewById(R.id.tv_avatar_inicial)).setText(nombre.isEmpty()?"":nombre.substring(0,1));
+        String nombre = usuario == null || usuario.getDisplayName() == null ? "" : usuario.getDisplayName().trim();
+        TextView tvNombre = view.findViewById(R.id.tv_nombre_taxista);
+        TextView tvAvatar = view.findViewById(R.id.tv_avatar_inicial);
+        tvNombre.setText(nombre.isEmpty() ? "Taxista" : nombre);
+        tvAvatar.setText(nombre.isEmpty() ? "T" : nombre.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
         ((TextView) view.findViewById(R.id.tv_rating)).setText("—");
 
         bindRow(view, R.id.row_dni, R.string.taxi_label_dni, "—");
@@ -52,13 +55,22 @@ public class PerfilTaxistaFragment extends Fragment {
         vm=new androidx.lifecycle.ViewModelProvider(requireActivity()).get(TaxistaViewModel.class);
         view.findViewById(R.id.row_dni).setVisibility(View.GONE);
         vm.repo.perfil.observe(getViewLifecycleOwner(),p->{
+            if (p == null) return;
+            String nombreApi = (p.optString("nombres", "") + " " + p.optString("apellidos", "")).trim();
+            if (nombreApi.isEmpty()) nombreApi = p.optString("nombre", "").trim();
+            if (!nombreApi.isEmpty()) {
+                tvNombre.setText(nombreApi);
+                tvAvatar.setText(nombreApi.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
+            }
             org.json.JSONObject car=p.optJSONObject("vehiculo");
             ((TextView)view.findViewById(R.id.tv_rating)).setText("★ "+p.optDouble("calificacion"));
             bindRow(view,R.id.row_telefono,R.string.taxi_label_telefono,p.optString("telefono"));
             bindRow(view,R.id.row_correo,R.string.taxi_label_correo,p.optString("correo"));
-            bindRow(view,R.id.row_modelo,R.string.taxi_label_modelo,car.optString("marca")+" "+car.optString("modelo")+" ("+car.optInt("anio")+")");
-            bindRow(view,R.id.row_placa,R.string.taxi_label_placa,car.optString("placa"));
-            bindRow(view,R.id.row_color,R.string.taxi_label_color,car.optString("color"));
+            if (car != null) {
+                bindRow(view,R.id.row_modelo,R.string.taxi_label_modelo,car.optString("marca")+" "+car.optString("modelo")+" ("+car.optInt("anio")+")");
+                bindRow(view,R.id.row_placa,R.string.taxi_label_placa,car.optString("placa"));
+                bindRow(view,R.id.row_color,R.string.taxi_label_color,car.optString("color"));
+            }
         });
         ConductorUi.disponibilidad(this,view,R.id.switch_disponibilidad_perfil,R.id.tv_estado_disponibilidad_perfil,vm);
         View avisos=view.findViewById(R.id.taxista_row_avisos);

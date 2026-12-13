@@ -2,25 +2,30 @@ package com.example.proyecto_iotelito.ui.superadmin.usuarios;
 
 import android.content.res.ColorStateList;
 import android.os.Bundle;
-import android.text.InputType;
+import android.view.View;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.proyecto_iotelito.R;
-import androidx.lifecycle.ViewModelProvider;
-import com.example.proyecto_iotelito.ui.superadmin.SuperadminViewModel;
 import com.example.proyecto_iotelito.databinding.ActivitySuperadminDetalleUsuarioBinding;
 import com.example.proyecto_iotelito.model.superadmin.AdminUser;
+import com.example.proyecto_iotelito.model.superadmin.ManagedHotel;
+import com.example.proyecto_iotelito.ui.superadmin.SuperadminViewModel;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.Collections;
+import java.util.List;
 
 public class DetalleUsuarioActivity extends AppCompatActivity {
     public static final String EXTRA_USER_ID = "user_id";
     public static final String EXTRA_USER_UID = "user_uid";
     private ActivitySuperadminDetalleUsuarioBinding binding;
     private AdminUser user;
+    private List<ManagedHotel> hotels = Collections.emptyList();
     private SuperadminViewModel model;
 
     @Override
@@ -33,6 +38,10 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
         binding.btnToggleUser.setOnClickListener(v -> { if (user != null) confirmStatusChange(); });
         model = new ViewModelProvider(this).get(SuperadminViewModel.class);
         String uid = getIntent().getStringExtra(EXTRA_USER_UID);
+        model.hotelsState().observe(this, state -> {
+            hotels = state != null && state.hotels != null ? state.hotels : Collections.emptyList();
+            if (user != null) renderHotel();
+        });
         model.usersState().observe(this, state -> {
             user = null;
             for (AdminUser row : state.users) if (row.uid != null && row.uid.equals(uid)) user = row;
@@ -42,6 +51,7 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
                 binding.tvName.setText(state.loading ? "Cargando usuario…" : "Usuario no disponible");
                 binding.tvEmail.setText(state.error == null ? "No se encontró un perfil con ese UID." : state.error);
                 binding.tvDocument.setText(""); binding.tvPhone.setText(""); binding.tvRole.setText("");
+                binding.tvHotel.setVisibility(View.GONE);
                 binding.tvRegistered.setText(""); binding.tvLastAccess.setText(""); binding.tvStatus.setText("");
                 binding.tvInitials.setText("?");
             }
@@ -64,12 +74,36 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
         binding.tvPhone.setText(getString(R.string.superadmin_phone) + " " + user.phone);
         binding.tvEmail.setText(getString(R.string.superadmin_email) + " " + user.email);
         binding.tvRole.setText(getString(R.string.superadmin_role) + " " + user.role);
+        renderHotel();
         binding.tvRegistered.setText(getString(R.string.superadmin_registration_date) + " " + user.registeredAt);
         binding.tvLastAccess.setText(getString(R.string.superadmin_last_access) + " " + user.lastAccess);
         binding.btnToggleUser.setText("Taxista".equals(user.role) ? "Gestionar taxista" : getString(user.active ? R.string.superadmin_deactivate_user : R.string.superadmin_activate_user));
         int color = ContextCompat.getColor(this, user.active ? R.color.io_danger_text : R.color.io_teal);
         binding.btnToggleUser.setTextColor(color);
         binding.btnToggleUser.setStrokeColor(ColorStateList.valueOf(color));
+    }
+
+    private void renderHotel() {
+        if (user == null) return;
+        boolean showHotel = "Administrador".equals(user.role)
+                || "Administrador de hotel".equals(user.role)
+                || user.hotelId != null;
+        if (!showHotel) {
+            binding.tvHotel.setVisibility(View.GONE);
+            return;
+        }
+        String hotelLabel = "Sin asignar";
+        if (user.hotelId != null) {
+            hotelLabel = "Hotel #" + user.hotelId;
+            for (ManagedHotel h : hotels) {
+                if (h.id == user.hotelId) {
+                    hotelLabel = h.name;
+                    break;
+                }
+            }
+        }
+        binding.tvHotel.setText("Hotel asignado: " + hotelLabel);
+        binding.tvHotel.setVisibility(View.VISIBLE);
     }
 
     private void confirmStatusChange() {
@@ -79,26 +113,23 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
             startActivity(new android.content.Intent(this, TaxistasAdminActivity.class).putExtra(TaxistasAdminActivity.EXTRA_EMAIL, selected.email));
             return;
         }
-        EditText reason = new EditText(this);
-        reason.setHint(R.string.superadmin_reason_hint);
-        reason.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        int padding = (int) (20 * getResources().getDisplayMetrics().density);
-        reason.setPadding(padding, 0, padding, 0);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_superadmin_deactivate_reason, null);
+        EditText reason = dialogView.findViewById(R.id.et_reason);
         MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(selected.active ? R.string.superadmin_deactivate_question : R.string.superadmin_activate_question)
                 .setMessage(getString(selected.active ? R.string.superadmin_deactivate_message : R.string.superadmin_activate_message, selected.name))
                 .setNegativeButton(R.string.superadmin_cancel, null)
                 .setPositiveButton(R.string.superadmin_confirm, null);
         if (selected.active) {
-            dialog.setView(reason);
+            dialog.setView(dialogView);
         }
         androidx.appcompat.app.AlertDialog shown = dialog.show();
-        reason.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(500)});
         shown.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String text = reason.getText() == null ? "" : reason.getText().toString();
             String error = selected.active ? com.example.proyecto_iotelito.data.superadmin.SuperadminFormValidation
-                    .reason(reason.getText().toString()) : null;
+                    .reason(text) : null;
             if (error != null) { com.example.proyecto_iotelito.ui.common.ErrorCampo.mostrar(reason, error); reason.requestFocus(); return; }
-            model.remoteUserStatus(selected.uid, !selected.active, reason.getText().toString().trim());
+            model.remoteUserStatus(selected.uid, !selected.active, text.trim());
             shown.dismiss();
         });
         if (shown.getWindow() != null) {
