@@ -51,7 +51,8 @@ public class AdminReservasFragment extends Fragment {
         binding.etBuscar.addTextChangedListener(new SimpleTextWatcher(this::renderReservas));
         binding.chipGroupEstado.setOnCheckedStateChangeListener((group, ids) -> renderReservas());
         binding.chipGroupFecha.setOnCheckedStateChangeListener((group, ids) -> renderReservas());
-        binding.chipProximas.setChecked(true);
+        // Por defecto se ven todas; si arrancara en "Próximas" ocultaría los checkouts pendientes.
+        binding.chipTodosEstados.setChecked(true);
         binding.chipTodasFechas.setChecked(true);
         if (remote) {
             new com.example.proyecto_iotelito.data.hoteladmin.FirebaseHotelOperations(requireContext()).reservations()

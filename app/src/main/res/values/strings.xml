@@ -900,6 +900,7 @@
     <string name="hoteladmin_fecha_todas">Todas las fechas</string>
     <string name="hoteladmin_fecha_hoy">Hoy</string>
     <string name="hoteladmin_fecha_semana">Esta semana</string>
+    <string name="hoteladmin_filtro_todos_estados">Todas</string>
     <string name="hoteladmin_filtro_proximas">Próximas</string>
     <string name="hoteladmin_filtro_hospedados">Hospedados</string>
     <string name="hoteladmin_reserva_fechas">%1$s · %2$d noches</string>
