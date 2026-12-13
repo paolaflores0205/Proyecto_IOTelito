@@ -11,8 +11,11 @@ import java.util.*;
 /** Lecturas administrativas separadas de la consulta personal del cliente. */
 public final class FirebaseAdminReadRepository {
     public static final class State<T> {
-        public final List<T> rows; public final String error; public final boolean loading;
-        State(List<T> rows, boolean loading, String error) { this.rows = rows; this.loading = loading; this.error = error; }
+        public final List<T> rows; public final String error; public final String warning; public final boolean loading;
+        State(List<T> rows, boolean loading, String error) { this(rows, loading, error, null); }
+        State(List<T> rows, boolean loading, String error, String warning) {
+            this.rows = rows; this.loading = loading; this.error = error; this.warning = warning;
+        }
     }
     private interface Parser<T> { T parse(DocumentSnapshot doc); }
     private <T> LiveData<State<T>> observe(Query query, Parser<T> parser) {
@@ -40,7 +43,8 @@ public final class FirebaseAdminReadRepository {
                         for (DocumentSnapshot doc : snapshot) {
                             try { rows.add(parser.parse(doc)); } catch (RuntimeException malformed) { invalid++; }
                         }
-                        setValue(new State<>(rows, false, invalid == 0 ? null : invalid + " registros no se pudieron procesar. Revisa sus datos."));
+                        setValue(new State<>(rows, false, null,
+                                invalid == 0 ? null : invalid + " registros antiguos omitidos"));
                     });
                 };
                 FirebaseAuth.getInstance().addAuthStateListener(auth);

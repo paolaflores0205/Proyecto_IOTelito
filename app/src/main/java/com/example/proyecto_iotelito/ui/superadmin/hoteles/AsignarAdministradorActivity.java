@@ -96,7 +96,8 @@ public class AsignarAdministradorActivity extends AppCompatActivity {
             if (!(user.name + " " + user.email + " " + user.document).toLowerCase(Locale.ROOT).contains(query)) continue;
             MaterialRadioButton radio = new MaterialRadioButton(this);
             radio.setId(View.generateViewId());
-            radio.setText(user.name + "\n" + user.email + " · " + user.document);
+            boolean isCurrent = hotel != null && user.uid.equals(hotel.administratorUid);
+            radio.setText(user.name + (isCurrent ? " (Actual)" : "") + "\n" + user.email + " · " + user.document);
             int padding = (int) (12 * getResources().getDisplayMetrics().density);
             radio.setPadding(padding, padding, padding, padding);
             radioUserIds.put(radio.getId(), user.uid);
@@ -115,7 +116,10 @@ public class AsignarAdministradorActivity extends AppCompatActivity {
     }
 
     private void updateButton() {
+        boolean isSameAsCurrent = hotel != null && selectedUserUid != null
+                && selectedUserUid.equals(hotel.administratorUid);
         binding.btnAssign.setEnabled(hotel != null && selectedUserUid != null
+                && !isSameAsCurrent
                 && !Boolean.TRUE.equals(model.busy().getValue()));
         binding.btnUnassign.setEnabled(hotel != null && hotel.hasAdministrator()
                 && !Boolean.TRUE.equals(model.busy().getValue()));
@@ -123,6 +127,7 @@ public class AsignarAdministradorActivity extends AppCompatActivity {
 
     private void confirmAssignment() {
         if (hotel == null || selectedUserUid == null) return;
+        if (selectedUserUid.equals(hotel.administratorUid)) return;
         int checkedId = binding.radioGroupAdmins.getCheckedRadioButtonId();
         RadioButton selected = findViewById(checkedId);
         if (selected == null) return;

@@ -64,22 +64,29 @@ public class TaxistasAdminActivity extends AppCompatActivity {
     }
     private void confirm(JSONObject row) {
         if(busy || !sameSession())return;
-        boolean active=!row.optBoolean("activo");EditText reason=new EditText(this);
-        reason.setHint("Motivo de desactivación");reason.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(500)});
+        boolean active=!row.optBoolean("activo");
+        View dialogView=getLayoutInflater().inflate(R.layout.dialog_superadmin_deactivate_reason,null);
+        com.google.android.material.textfield.TextInputLayout til=dialogView.findViewById(R.id.til_reason);
+        til.setHint("Motivo de desactivación");
+        EditText reason=dialogView.findViewById(R.id.et_reason);
         MaterialAlertDialogBuilder builder=new MaterialAlertDialogBuilder(this)
                 .setTitle(active?"Activar taxista":"Desactivar taxista")
                 .setMessage("Se actualizará su habilitación mediante el servicio de taxis.")
                 .setNegativeButton("Cancelar",null).setPositiveButton("Confirmar",null);
-        if(!active)builder.setView(reason);
+        if(!active)builder.setView(dialogView);
         androidx.appcompat.app.AlertDialog dialog=builder.show();
         dialog.getButton(-1).setOnClickListener(v->{
-            String why=reason.getText().toString().trim();String error=active?null:SuperadminFormValidation.reason(why);
-            if(error!=null){com.example.proyecto_iotelito.ui.common.ErrorCampo.mostrar(reason, error);return;}
+            String why=reason.getText()==null?"":reason.getText().toString().trim();
+            String error=active?null:SuperadminFormValidation.reason(why);
+            if(error!=null){com.example.proyecto_iotelito.ui.common.ErrorCampo.mostrar(reason, error);reason.requestFocus();return;}
             dialog.dismiss();busy(true);status.setText("Actualizando taxista…");
             TaxiTasks.run(this,()->TaxiApis.get(this).cambiarActivoTaxista(row.optLong("id"),active,why),updated->{
                 if(!sameSession())return;busy(false);load();
             },message->{if(sameSession()){busy(false);status.setText(message);}});
         });
+        if(dialog.getWindow()!=null){
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
     }
     private class DriverAdapter extends RecyclerView.Adapter<DriverHolder> {
         @Override public DriverHolder onCreateViewHolder(ViewGroup parent,int type) {

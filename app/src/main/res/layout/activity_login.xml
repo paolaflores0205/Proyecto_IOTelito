@@ -116,6 +116,7 @@
                 android:layout_marginTop="6dp"
                 app:endIconMode="password_toggle"
                 app:endIconTint="@color/io_teal"
+                app:errorIconDrawable="@null"
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText

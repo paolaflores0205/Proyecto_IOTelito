@@ -569,7 +569,7 @@
     <string name="superadmin_brief_description">Descripción breve</string>
     <string name="superadmin_description_hint">Escriba servicios o detalles generales del hotel...</string>
     <string name="superadmin_immediate_activation">Estado de alta inmediato</string>
-    <string name="superadmin_immediate_activation_subtitle">Habilitar operaciones IoT al guardar</string>
+    <string name="superadmin_immediate_activation_subtitle">Activar hotel inmediatamente al guardar</string>
     <string name="superadmin_save_hotel">Guardar hotel</string>
     <string name="superadmin_required_field">Este campo es obligatorio</string>
     <string name="superadmin_hotel_saved">Hotel guardado correctamente</string>
@@ -588,12 +588,12 @@
     <string name="superadmin_rooms">Habitaciones</string>
     <string name="superadmin_month_income">Ingresos mes</string>
     <string name="superadmin_average_occupancy">Ocupación prom.</string>
-    <string name="superadmin_iot_operations">Habilitar operaciones IoT</string>
-    <string name="superadmin_iot_operations_subtitle">Apagar deshabilita accesos remotos y sensores</string>
+    <string name="superadmin_iot_operations">Activar / desactivar hotel</string>
+    <string name="superadmin_iot_operations_subtitle">Desactivar oculta el hotel para nuevas reservas</string>
     <string name="superadmin_edit_hotel">Editar hotel</string>
     <string name="superadmin_change_admin">Cambiar administrador</string>
     <string name="superadmin_change_hotel_status">¿Cambiar estado del hotel?</string>
-    <string name="superadmin_change_hotel_status_message">Habilitar o deshabilitar las operaciones IoT afectará directamente a los huéspedes activos y al staff.</string>
+    <string name="superadmin_change_hotel_status_message">Activar o desactivar el hotel cambiará su disponibilidad para nuevas reservas y la gestión de su administrador.</string>
     <string name="superadmin_hotel_status_updated">Estado del hotel actualizado</string>
     <string name="superadmin_reports_title">Reportes operativos</string>
     <string name="superadmin_all_hotels">Todos los hoteles</string>

@@ -26,6 +26,7 @@ public class ReportesFragment extends Fragment {
     private boolean checkoutsReady, hotelsReady;
     private String checkoutStatus = "Consultando comprobantes…";
     private String remoteStatus = "Cargando reservas…";
+    private String reservationWarning = "";
     private boolean reservationsReady;
     private String catalogStatus = "";
     private int selectedHotel;
@@ -78,6 +79,7 @@ public class ReportesFragment extends Fragment {
             reservations = stateRows.rows;
             reservationsReady = !stateRows.loading && stateRows.error == null;
             remoteStatus = stateRows.error != null ? stateRows.error : "Cargando reservas…";
+            reservationWarning = stateRows.warning != null ? " · " + stateRows.warning : "";
             render();
         });
         model.checkoutsState().observe(getViewLifecycleOwner(), stateRows -> {
@@ -98,7 +100,7 @@ public class ReportesFragment extends Fragment {
         ReportCalculator.Result data = ReportCalculator.calculate(hotels, source, checkouts, selectedHotel, period, date);
         boolean ready = reservationsReady && hotelsReady;
         binding.tvReportSource.setText((reservationsReady
-                ? getResources().getQuantityString(R.plurals.superadmin_report_bookings, data.bookings, data.bookings)
+                ? getResources().getQuantityString(R.plurals.superadmin_report_bookings, data.bookings, data.bookings) + reservationWarning
                 : remoteStatus) + catalogStatus);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy", locale);
         binding.tvSelectedRange.setText(data.start.format(formatter) + " — " + data.end.minusDays(1).format(formatter));
@@ -124,9 +126,11 @@ public class ReportesFragment extends Fragment {
         binding.tvReportEmpty.setVisibility(ready && data.bookings == 0 && data.amount == 0 ? View.VISIBLE : View.GONE);
         binding.rankingContainer.removeAllViews();
         if (!ready) return;
-        for (ReportCalculator.Ranking rank : data.ranking) {
+        int limit = Math.min(10, data.ranking.size());
+        for (int i = 0; i < limit; i++) {
+            ReportCalculator.Ranking rank = data.ranking.get(i);
             TextView label = new TextView(requireContext());
-            label.setText(rank.hotel.name + " · " + (rank.hotel.rooms == 0 ? "Ocupación no calculable: registra habitaciones"
+            label.setText((i + 1) + ". " + rank.hotel.name + " · " + (rank.hotel.rooms == 0 ? "Ocupación no calculable: registra habitaciones"
                     : String.format(locale, "%.1f%% de ocupación en el período", rank.occupancy)));
             label.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.io_navy));
             label.setPadding(0, 16, 0, 6);
