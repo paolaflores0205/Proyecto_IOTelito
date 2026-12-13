@@ -8,7 +8,11 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -24,7 +28,6 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.slider.RangeSlider;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -56,6 +59,7 @@ public class ResultadosActivity extends AppCompatActivity {
     private Boolean conexionAnterior;
     private TextView estadoBusqueda;
 
+    private RecyclerView rvHoteles;
     private HotelAdapter hotelAdapter;
     private BookingSelection bookingSelection;
     private String destinoBusqueda;
@@ -96,7 +100,7 @@ public class ResultadosActivity extends AppCompatActivity {
 
         findViewById(R.id.iv_back).setOnClickListener(v -> finish());
 
-        RecyclerView rvHoteles = findViewById(R.id.rv_hoteles_resultados);
+        rvHoteles = findViewById(R.id.rv_hoteles_resultados);
         rvHoteles.setLayoutManager(new LinearLayoutManager(this));
         hotelAdapter = new HotelAdapter(HotelAdapter.TipoTarjeta.VERTICAL, hotel -> {
             Intent intent = new Intent(this, DetalleHotelActivity.class);
@@ -223,6 +227,24 @@ public class ResultadosActivity extends AppCompatActivity {
         View sheetView = LayoutInflater.from(this).inflate(R.layout.sheet_filtros_resultados, null);
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         dialog.setContentView(sheetView);
+
+        View scrollFiltros = sheetView.findViewById(R.id.scroll_filtros);
+        int maxScrollPx = Math.min(Math.round(dpF(420)),
+                Math.round(getResources().getDisplayMetrics().heightPixels * 0.52f));
+        ConstraintLayout.LayoutParams scrollParams =
+                (ConstraintLayout.LayoutParams) scrollFiltros.getLayoutParams();
+        scrollParams.matchConstraintMaxHeight = maxScrollPx;
+        scrollFiltros.setLayoutParams(scrollParams);
+
+        View footerAcciones = sheetView.findViewById(R.id.footer_acciones);
+        int baseBottomPadding = footerAcciones.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(footerAcciones, (v, insets) -> {
+            Insets navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                    baseBottomPadding + navBars.bottom);
+            return insets;
+        });
+
         dialog.setOnShowListener(dialogInterface -> {
             View panel = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
             if (panel != null) {
@@ -234,6 +256,28 @@ public class ResultadosActivity extends AppCompatActivity {
 
         sheetView.findViewById(R.id.iv_cerrar_filtros).setOnClickListener(v -> dialog.dismiss());
 
+        MaterialButton btnAplicar = sheetView.findViewById(R.id.btn_aplicar_sheet);
+
+        int[] calificacionTemp = {calificacionMinima};
+        double[] precioTemp = {
+                ajustarAPaso(precioMinimo, dominioPrecioMin, dominioPrecioMax),
+                ajustarAPaso(precioMaximo, dominioPrecioMin, dominioPrecioMax)
+        };
+        if (precioTemp[0] > precioTemp[1]) {
+            precioTemp[0] = dominioPrecioMin;
+            precioTemp[1] = dominioPrecioMax;
+        }
+        Set<String> serviciosTemp = new LinkedHashSet<>(serviciosSeleccionados);
+        int[] ordenTemp = {modoOrden};
+
+        Runnable actualizarBotonAplicar = () -> {
+            int cantidad = filtrarHoteles(
+                    calificacionTemp[0], precioTemp[0], precioTemp[1],
+                    serviciosTemp, ordenTemp[0]).size();
+            btnAplicar.setText(getResources().getQuantityString(
+                    R.plurals.btn_ver_hoteles_plural, cantidad, cantidad));
+        };
+
         ImageView[] estrellas = {
                 sheetView.findViewById(R.id.iv_star_1),
                 sheetView.findViewById(R.id.iv_star_2),
@@ -242,7 +286,6 @@ public class ResultadosActivity extends AppCompatActivity {
                 sheetView.findViewById(R.id.iv_star_5),
         };
         TextView tvCalificacionValor = sheetView.findViewById(R.id.tv_calificacion_valor);
-        int[] calificacionTemp = {calificacionMinima};
         Runnable actualizarEstrellas = () -> {
             for (int i = 0; i < estrellas.length; i++) {
                 estrellas[i].setImageResource(i < calificacionTemp[0] ? R.drawable.ic_star : R.drawable.ic_star_border);
@@ -257,6 +300,7 @@ public class ResultadosActivity extends AppCompatActivity {
             estrellas[i].setOnClickListener(v -> {
                 calificacionTemp[0] = calificacionTemp[0] == nuevaSeleccion ? 0 : nuevaSeleccion;
                 actualizarEstrellas.run();
+                actualizarBotonAplicar.run();
             });
         }
 
@@ -264,7 +308,6 @@ public class ResultadosActivity extends AppCompatActivity {
         TextView tvPrecioValor = sheetView.findViewById(R.id.tv_precio_valor);
         slider.setValueFrom((float) dominioPrecioMin);
         slider.setValueTo((float) dominioPrecioMax);
-        double[] precioTemp = {precioMinimo, precioMaximo};
         slider.setValues((float) precioTemp[0], (float) precioTemp[1]);
         tvPrecioValor.setText(getString(R.string.texto_rango_precio, precioTemp[0], precioTemp[1]));
         slider.addOnChangeListener((s, value, fromUser) -> {
@@ -272,32 +315,43 @@ public class ResultadosActivity extends AppCompatActivity {
             precioTemp[0] = valores.get(0);
             precioTemp[1] = valores.get(1);
             tvPrecioValor.setText(getString(R.string.texto_rango_precio, precioTemp[0], precioTemp[1]));
+            actualizarBotonAplicar.run();
         });
 
         ChipGroup chipGroupServicios = sheetView.findViewById(R.id.chipgroup_servicios);
-        Set<String> todosLosServicios = new TreeSet<>();
+        Set<String> todosLosServicios = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (Hotel hotel : todosLosHoteles) {
-            todosLosServicios.addAll(Arrays.asList(hotel.services));
-        }
-        Set<String> serviciosTemp = new LinkedHashSet<>(serviciosSeleccionados);
-        for (String servicio : todosLosServicios) {
-            Chip chip = crearChipFiltro(servicio);
-            chip.setChecked(serviciosSeleccionados.contains(servicio));
-            chip.setChipIconResource(ServicioIconos.iconoPara(servicio));
-            chip.setChipIconTint(ContextCompat.getColorStateList(this, R.color.io_teal));
-            chip.setChipIconVisible(true);
-            chip.setOnCheckedChangeListener((boton, marcado) -> {
-                if (marcado) {
-                    serviciosTemp.add(servicio);
-                } else {
-                    serviciosTemp.remove(servicio);
+            if (hotel.services == null) continue;
+            for (String servicio : hotel.services) {
+                if (servicio != null && !servicio.trim().isEmpty()) {
+                    todosLosServicios.add(servicio.trim());
                 }
-            });
-            chipGroupServicios.addView(chip);
+            }
+        }
+        if (todosLosServicios.isEmpty()) {
+            sheetView.findViewById(R.id.tv_label_servicios).setVisibility(View.GONE);
+            chipGroupServicios.setVisibility(View.GONE);
+            sheetView.findViewById(R.id.divider_servicios).setVisibility(View.GONE);
+        } else {
+            for (String servicio : todosLosServicios) {
+                Chip chip = crearChipFiltro(servicio);
+                chip.setChecked(serviciosSeleccionados.contains(servicio));
+                chip.setChipIconResource(ServicioIconos.iconoPara(servicio));
+                chip.setChipIconTint(ContextCompat.getColorStateList(this, R.color.io_teal));
+                chip.setChipIconVisible(true);
+                chip.setOnCheckedChangeListener((boton, marcado) -> {
+                    if (marcado) {
+                        serviciosTemp.add(servicio);
+                    } else {
+                        serviciosTemp.remove(servicio);
+                    }
+                    actualizarBotonAplicar.run();
+                });
+                chipGroupServicios.addView(chip);
+            }
         }
 
         ChipGroup chipGroupOrden = sheetView.findViewById(R.id.chipgroup_orden);
-        int[] ordenTemp = {modoOrden};
         if (modoOrden == ORDEN_MENOR_A_MAYOR) {
             chipGroupOrden.check(R.id.chip_orden_menor_mayor);
         } else if (modoOrden == ORDEN_MAYOR_A_MENOR) {
@@ -306,9 +360,11 @@ public class ResultadosActivity extends AppCompatActivity {
         chipGroupOrden.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
                 ordenTemp[0] = SIN_ORDEN;
-                return;
+            } else {
+                ordenTemp[0] = checkedIds.get(0) == R.id.chip_orden_menor_mayor
+                        ? ORDEN_MENOR_A_MAYOR : ORDEN_MAYOR_A_MENOR;
             }
-            ordenTemp[0] = checkedIds.get(0) == R.id.chip_orden_menor_mayor ? ORDEN_MENOR_A_MAYOR : ORDEN_MAYOR_A_MENOR;
+            actualizarBotonAplicar.run();
         });
 
         sheetView.findViewById(R.id.btn_limpiar_sheet).setOnClickListener(v -> {
@@ -327,9 +383,10 @@ public class ResultadosActivity extends AppCompatActivity {
 
             ordenTemp[0] = SIN_ORDEN;
             chipGroupOrden.clearCheck();
+            actualizarBotonAplicar.run();
         });
 
-        sheetView.findViewById(R.id.btn_aplicar_sheet).setOnClickListener(v -> {
+        btnAplicar.setOnClickListener(v -> {
             calificacionMinima = calificacionTemp[0];
             precioMinimo = precioTemp[0];
             precioMaximo = precioTemp[1];
@@ -340,6 +397,7 @@ public class ResultadosActivity extends AppCompatActivity {
             dialog.dismiss();
         });
 
+        actualizarBotonAplicar.run();
         dialog.show();
     }
 
@@ -375,32 +433,50 @@ public class ResultadosActivity extends AppCompatActivity {
         return total;
     }
 
-    private void aplicarFiltros() {
-        if (consultaPendiente) return;
+    private List<Hotel> filtrarHoteles(int minCalif, double minPrecio, double maxPrecio,
+                                       Set<String> servicios, int orden) {
         List<Hotel> resultado = new ArrayList<>();
         for (Hotel hotel : todosLosHoteles) {
             if (!coincideConDestino(hotel, destinoBusqueda)) {
                 continue;
             }
-            if (hotel.rating < calificacionMinima) {
+            if (hotel.rating < minCalif) {
                 continue;
             }
             double precioDesde = precioDesde(hotel);
-            if (precioDesde < precioMinimo || precioDesde > precioMaximo) {
+            if (precioDesde < minPrecio || precioDesde > maxPrecio) {
                 continue;
             }
-            if (!serviciosSeleccionados.isEmpty()
-                    && !Arrays.asList(hotel.services).containsAll(serviciosSeleccionados)) {
+            if (!servicios.isEmpty() && !contieneTodosLosServicios(hotel.services, servicios)) {
                 continue;
             }
             resultado.add(hotel);
         }
 
-        if (modoOrden == ORDEN_MENOR_A_MAYOR) {
+        if (orden == ORDEN_MENOR_A_MAYOR) {
             Collections.sort(resultado, Comparator.comparingDouble(this::precioDesde));
-        } else if (modoOrden == ORDEN_MAYOR_A_MENOR) {
+        } else if (orden == ORDEN_MAYOR_A_MENOR) {
             Collections.sort(resultado, (a, b) -> Double.compare(precioDesde(b), precioDesde(a)));
         }
+        return resultado;
+    }
+
+    private boolean contieneTodosLosServicios(String[] hotelServices, Set<String> requeridos) {
+        if (hotelServices == null || hotelServices.length == 0) return false;
+        Set<String> disponibles = new LinkedHashSet<>();
+        for (String s : hotelServices) {
+            if (s != null) disponibles.add(normalizar(s));
+        }
+        for (String req : requeridos) {
+            if (!disponibles.contains(normalizar(req))) return false;
+        }
+        return true;
+    }
+
+    private void aplicarFiltros() {
+        if (consultaPendiente) return;
+        List<Hotel> resultado = filtrarHoteles(
+                calificacionMinima, precioMinimo, precioMaximo, serviciosSeleccionados, modoOrden);
 
         int filtrosActivos = contarFiltrosActivos();
         btnFiltros.setText(filtrosActivos > 0
@@ -418,32 +494,31 @@ public class ResultadosActivity extends AppCompatActivity {
      * colección estática disponible en este entregable.
      */
     private boolean coincideConDestino(Hotel hotel, String destino) {
-        String consulta = normalizar(destino);
-        String[] distritosLima = {
-                "lima", "san miguel", "miraflores", "barranco", "san isidro",
-                "surco", "santiago de surco", "magdalena", "pueblo libre",
-                "jesus maria", "la molina", "san borja", "chorrillos"
-        };
-        for (String distrito : distritosLima) {
-            if (consulta.contains(distrito)) {
-                return normalizar(hotel.city).equals("lima");
-            }
-        }
-
-        String datosHotel = normalizar(hotel.name + " " + hotel.city + " " + hotel.address);
-        return datosHotel.contains(consulta);
+        return com.example.proyecto_iotelito.ui.explorar.CatalogoDestinos.coincideConDestino(hotel, destino);
     }
 
     private String normalizar(String texto) {
+        if (texto == null) return "";
         String sinTildes = Normalizer.normalize(texto, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "");
         return sinTildes.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
+    private double ajustarAPaso(double valor, double min, double max) {
+        double clamped = Math.max(min, Math.min(valor, max));
+        double snapped = min + Math.round((clamped - min) / 10.0) * 10.0;
+        return Math.max(min, Math.min(snapped, max));
+    }
+
     private void renderHoteles(List<Hotel> hoteles) {
         hotelAdapter.submitList(hoteles);
+        if (!hoteles.isEmpty()) {
+            rvHoteles.scrollToPosition(0);
+        }
         estadoBusqueda.setVisibility(hoteles.isEmpty() ? View.VISIBLE : View.GONE);
-        estadoBusqueda.setText(R.string.sin_resultados_hoteles);
+        estadoBusqueda.setText(todosLosHoteles.isEmpty()
+                ? R.string.sin_disponibilidad_fechas_huespedes
+                : R.string.sin_resultados_hoteles);
     }
 
     private double precioDesde(Hotel hotel) {

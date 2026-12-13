@@ -19,4 +19,12 @@
     <string name="taxi_chat_listo">Chat del viaje</string>
     <string name="taxi_chat_finalizado">Viaje finalizado. Historial disponible.</string>
     <string name="taxi_chat_sin_identificador">Abre el chat desde un viaje asignado.</string>
+    <string name="taxi_chat_sin_mensajes">Aún no hay mensajes. Escribe para coordinar el recojo.</string>
+    <string name="taxi_ver_mapa_qr">Ver mapa y código QR</string>
+    <string name="chat_hotel_solo_lectura">Estadía finalizada · Chat solo lectura</string>
+    <string name="servicio_gratuito">Gratuito</string>
+    <string name="sin_disponibilidad_fechas_huespedes">No hay habitaciones disponibles para estas fechas y huéspedes. Prueba con otras fechas o cambia el número de huéspedes.</string>
+    <string name="hoteladmin_filtro_todas">Todas</string>
+    <string name="hoteladmin_filtro_finalizadas">Finalizadas</string>
+    <string name="hoteladmin_taxi_sin_solicitud">Esta reserva aún no tiene una solicitud de taxi al aeropuerto.</string>
 </resources>

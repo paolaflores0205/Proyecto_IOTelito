@@ -121,8 +121,8 @@ public class ChatPasajeroTaxistaActivity extends AppCompatActivity {
 
     private void mostrarConversacion(JSONObject chat) {
         boolean activo = chat.optBoolean("permiteEnviar");
-        finalizado |= !activo;
-        permiteEnviar = !finalizado;
+        finalizado = !activo;
+        permiteEnviar = activo;
         estado.setText(permiteEnviar ? R.string.taxi_chat_listo : R.string.taxi_chat_finalizado);
         habilitarEntrada();
         JSONArray mensajes = chat.optJSONArray("mensajes");
@@ -132,6 +132,16 @@ public class ChatPasajeroTaxistaActivity extends AppCompatActivity {
         if (nuevoId <= ultimoMensaje) return;
         ultimoMensaje = nuevoId;
         mensajesContainer.removeAllViews();
+        if (mensajes.length() == 0) {
+            TextView vacio = new TextView(this);
+            vacio.setText(R.string.taxi_chat_sin_mensajes);
+            vacio.setTextColor(ContextCompat.getColor(this, R.color.io_text_muted));
+            vacio.setTextSize(13f);
+            vacio.setGravity(Gravity.CENTER);
+            vacio.setPadding(dp(16), dp(24), dp(16), dp(24));
+            mensajesContainer.addView(vacio);
+            return;
+        }
         for (int i = 0; i < mensajes.length(); i++) {
             JSONObject mensaje = mensajes.optJSONObject(i);
             if (mensaje != null) agregarBurbuja(mensaje.optString("texto"), mensaje.optBoolean("mio"));

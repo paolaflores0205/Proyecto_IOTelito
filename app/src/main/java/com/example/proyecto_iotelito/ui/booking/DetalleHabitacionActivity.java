@@ -88,7 +88,7 @@ public class DetalleHabitacionActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tag_capacidad)).setText(opcion.aforo());
         ((TextView) findViewById(R.id.tag_tamano)).setText(
                 getString(R.string.area_total_formato, opcion.areaTotalM2()));
-        poblarCaracteristicas(opcion);
+        poblarCaracteristicas(opcion, hotel);
 
         TextView botonReservar = findViewById(R.id.btn_reservar);
         if (modoCatalogo) {
@@ -171,7 +171,7 @@ public class DetalleHabitacionActivity extends AppCompatActivity {
         });
     }
 
-    private void poblarCaracteristicas(OpcionHabitaciones opcion) {
+    private void poblarCaracteristicas(OpcionHabitaciones opcion, Hotel hotel) {
         LinearLayout container = findViewById(R.id.features_list);
         container.removeAllViews();
 
@@ -182,35 +182,52 @@ public class DetalleHabitacionActivity extends AppCompatActivity {
             encabezado.setTextSize(14);
             encabezado.setTextColor(ContextCompat.getColor(this, R.color.io_text_primary));
             encabezado.setTypeface(encabezado.getTypeface(), android.graphics.Typeface.BOLD);
-            encabezado.setPadding(0, dp(8), 0, dp(2));
+            encabezado.setPadding(0, dp(8), 0, dp(4));
             container.addView(encabezado);
 
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.TOP);
-            row.setPadding(0, dp(4), 0, dp(4));
+            agregarFilaCaracteristica(container,
+                    "Capacidad: " + habitacion.aforo() + " · Área: " + habitacion.areaM2 + " m²");
+            agregarFilaCaracteristica(container,
+                    String.format(Locale.US, "Tarifa base: S/ %,.2f por noche", habitacion.precioNoche));
 
-            ImageView check = new ImageView(this);
-            LinearLayout.LayoutParams checkParams = new LinearLayout.LayoutParams(dp(16), dp(16));
-            check.setLayoutParams(checkParams);
-            check.setImageResource(R.drawable.ic_check);
-            check.setImageTintList(ColorStateList.valueOf(
-                    ContextCompat.getColor(this, R.color.io_teal)));
-            row.addView(check);
-
-            TextView label = new TextView(this);
-            LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            labelParams.setMarginStart(dp(8));
-            label.setLayoutParams(labelParams);
-            label.setText(getString(R.string.detalle_habitacion_capacidad,
-                    habitacion.aforo(), habitacion.areaM2, habitacion.descripcion));
-            label.setTextSize(13);
-            label.setTextColor(ContextCompat.getColor(this, R.color.io_text_secondary));
-            row.addView(label);
-
-            container.addView(row);
+            String desc = habitacion.descripcion == null ? "" : habitacion.descripcion.trim();
+            if (desc.isEmpty() || "null".equalsIgnoreCase(desc)) {
+                desc = "Habitación " + habitacion.tipo.toLowerCase(Locale.getDefault())
+                        + " con cama confortable, baño privado, climatización y conexión Wi-Fi.";
+            }
+            agregarFilaCaracteristica(container, desc);
         }
+
+        agregarFilaCaracteristica(container, "Baño privado y artículos de aseo");
+        agregarFilaCaracteristica(container, "Servicio de limpieza diario incluido");
+    }
+
+    private void agregarFilaCaracteristica(LinearLayout container, String texto) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.TOP);
+        row.setPadding(0, dp(4), 0, dp(4));
+
+        ImageView check = new ImageView(this);
+        LinearLayout.LayoutParams checkParams = new LinearLayout.LayoutParams(dp(16), dp(16));
+        checkParams.topMargin = dp(2);
+        check.setLayoutParams(checkParams);
+        check.setImageResource(R.drawable.ic_check);
+        check.setImageTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.io_teal)));
+        row.addView(check);
+
+        TextView label = new TextView(this);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        labelParams.setMarginStart(dp(8));
+        label.setLayoutParams(labelParams);
+        label.setText(texto);
+        label.setTextSize(13);
+        label.setTextColor(ContextCompat.getColor(this, R.color.io_text_secondary));
+        row.addView(label);
+
+        container.addView(row);
     }
 
     private int dp(int value) {

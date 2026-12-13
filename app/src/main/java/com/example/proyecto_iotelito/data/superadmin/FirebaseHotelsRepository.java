@@ -126,7 +126,7 @@ public final class FirebaseHotelsRepository {
                 result.add(new Habitacion(id, hotelId, String.valueOf(data.get("tipo")), String.valueOf(data.get("nombreCodigo")),
                         HotelFirestoreCodec.integer(data.get("areaM2")), HotelFirestoreCodec.integer(data.get("adultos")),
                         HotelFirestoreCodec.integer(data.get("ninos")), ((Number) data.get("precioNoche")).doubleValue(),
-                        String.valueOf(data.get("descripcion")), R.drawable.superadmin_hotel_hero, true));
+                        data.get("descripcion") == null ? "" : String.valueOf(data.get("descripcion")), R.drawable.superadmin_hotel_hero, true));
             }
             return result;
         } catch (ExecutionException error) { throw new IllegalStateException("No se pudieron cargar las habitaciones. Inténtalo de nuevo.", error); }

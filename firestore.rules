@@ -351,6 +351,31 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }
+      // Servicios adicionales solicitados por el cliente durante su estadía activa.
+      match /consumptions/{consumptionId} {
+        function booking() {
+          return get(/databases/$(database)/documents/reservations/$(reservationId)).data;
+        }
+        function serviceDoc() {
+          return get(/databases/$(database)/documents/hotels/$(string(booking().hotelId))/services/$(string(request.resource.data.serviceId))).data;
+        }
+        allow read: if activeUser() && (superadmin() || booking().clientUid == request.auth.uid
+          || hotelAdmin(string(booking().hotelId)));
+        allow create: if activeUser() && profile().role == 'CLIENT'
+          && booking().clientUid == request.auth.uid
+          && booking().estado in ['CONFIRMADA', 'ACTIVA']
+          && request.resource.data.keys().hasOnly(['serviceId','name','unitPrice','quantity','amount','createdAt','createdByUid'])
+          && request.resource.data.serviceId is int && request.resource.data.serviceId > 0
+          && exists(/databases/$(database)/documents/hotels/$(string(booking().hotelId))/services/$(string(request.resource.data.serviceId)))
+          && serviceDoc().activo == true && serviceDoc().get('archived', false) == false
+          && request.resource.data.name == serviceDoc().nombre
+          && request.resource.data.unitPrice == serviceDoc().precio
+          && request.resource.data.quantity is int && request.resource.data.quantity >= 1 && request.resource.data.quantity <= 99
+          && request.resource.data.amount == request.resource.data.unitPrice * request.resource.data.quantity
+          && request.resource.data.createdByUid == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
     }
 
     match /hotelCheckouts/{reservationId} {

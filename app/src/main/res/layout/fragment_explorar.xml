@@ -88,20 +88,46 @@
                     android:textStyle="bold"
                     android:text="@string/label_destino" />
 
-                <EditText
-                    android:id="@+id/et_destino"
+                <LinearLayout
+                    android:id="@+id/row_destino"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_input_field"
-                    android:paddingHorizontal="14dp"
-                    android:hint="@string/hint_destino"
-                    android:textColorHint="@color/io_text_muted"
-                    android:textColor="@color/io_text_primary"
-                    android:textSize="14sp"
-                    android:singleLine="true"
-                    android:inputType="text"
-                    android:imeOptions="actionSearch" />
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_location_pin"
+                        app:tint="@color/io_teal" />
+
+                    <TextView
+                        android:id="@+id/tv_destino"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/hint_destino"
+                        android:textColor="@color/io_text_muted"
+                        android:textSize="14sp" />
+
+                    <ImageView
+                        android:id="@+id/iv_chevron_destino"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_down"
+                        app:tint="@color/io_text_secondary" />
+                </LinearLayout>
 
                 <!-- Fechas -->
                 <LinearLayout

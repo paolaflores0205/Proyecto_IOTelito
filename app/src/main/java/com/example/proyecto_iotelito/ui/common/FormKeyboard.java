@@ -69,7 +69,11 @@ public final class FormKeyboard {
             EditText field = fields[i];
             final int next = i+1;
             field.setImeOptions(next < fields.length ? EditorInfo.IME_ACTION_NEXT : EditorInfo.IME_ACTION_DONE);
+            android.text.method.TransformationMethod previousMethod = field.getTransformationMethod();
             field.setSingleLine(true);
+            if (previousMethod instanceof android.text.method.PasswordTransformationMethod) {
+                field.setTransformationMethod(previousMethod);
+            }
             if (next < fields.length) field.setNextFocusForwardId(fields[next].getId());
             field.setOnFocusChangeListener((view, hasFocus) -> { if (hasFocus) scroll.post(reveal); });
             field.setOnEditorActionListener((view, action, event) -> {

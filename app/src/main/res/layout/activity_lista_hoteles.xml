@@ -12,20 +12,20 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/io_text_primary"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:padding="16dp">
 
         <ImageView
             android:id="@+id/iv_back"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/ic_arrow_back"
-            android:tint="@color/white"
-            android:clickable="true"
-            android:focusable="true"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_regresar" />
+            android:clickable="true"
+            android:contentDescription="@string/cd_regresar"
+            android:focusable="true"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/white" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -36,10 +36,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="@string/titulo_lista_hoteles"
                 android:textColor="@color/white"
                 android:textSize="16sp"
-                android:textStyle="bold"
-                android:text="@string/titulo_lista_hoteles" />
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tv_conteo"
@@ -52,112 +52,195 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- buscador -->
+    <!-- buscador de ciudades con desplegable estilo Booking -->
     <LinearLayout
+        android:id="@+id/box_buscar_ciudad"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_margin="16dp"
+        android:layout_height="50dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="10dp"
         android:background="@drawable/bg_input_field"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="14dp">
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
 
         <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:id="@+id/iv_icono_buscar_ciudad"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@null"
+            android:padding="2dp"
             android:src="@drawable/ic_search"
-            android:tint="@color/io_text_muted"
-            android:contentDescription="@null" />
+            app:tint="@color/io_text_muted" />
 
         <EditText
             android:id="@+id/et_buscar"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_height="match_parent"
             android:layout_marginStart="10dp"
+            android:layout_weight="1"
             android:background="@null"
             android:hint="@string/hint_buscar_hotel"
-            android:textColorHint="@color/io_text_muted"
-            android:textColor="@color/io_text_primary"
-            android:textSize="14sp"
+            android:imeOptions="actionSearch"
+            android:inputType="textCapWords"
             android:singleLine="true"
-            android:inputType="text"
-            android:imeOptions="actionSearch" />
-    </LinearLayout>
+            android:textColor="@color/io_text_primary"
+            android:textColorHint="@color/io_text_muted"
+            android:textSize="14sp" />
 
-    <!-- filtros -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="12dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_filtros"
-            style="@style/Widget.IoTelito.Button.Outline"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:paddingHorizontal="16dp"
-            android:text="@string/btn_filtros"
-            android:textSize="13sp"
-            app:icon="@drawable/ic_tune"
-            app:iconTint="@color/io_teal"
-            app:iconGravity="textStart"
-            app:iconPadding="6dp" />
-
-        <TextView
-            android:id="@+id/tv_limpiar_filtros"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:padding="4dp"
-            android:text="@string/btn_limpiar_filtros"
-            android:textColor="@color/io_text_secondary"
-            android:textSize="12sp"
-            android:textStyle="bold"
+        <ImageView
+            android:id="@+id/iv_limpiar_busqueda"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
+            android:contentDescription="@string/cd_cerrar"
             android:focusable="true"
-            android:background="?attr/selectableItemBackground"
+            android:padding="2dp"
+            android:src="@drawable/ic_cancel"
             android:visibility="gone"
+            app:tint="@color/io_text_secondary"
             tools:visibility="visible" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/tv_estado_disponibilidad"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:gravity="center"
-        android:textColor="@color/io_text_secondary"
-        android:text="@string/consultando_disponibilidad"
-        android:visibility="gone" />
-
+    <!-- Contenido principal + overlay desplegable de ciudades -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_hoteles"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:padding="16dp"
-            tools:listitem="@layout/item_hotel_card_vertical" />
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tv_vacio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginHorizontal="32dp"
-            android:gravity="center"
-            android:text="@string/sin_resultados_hoteles"
-            android:textColor="@color/io_text_muted"
-            android:textSize="14sp"
-            android:visibility="gone" />
+            <!-- barra de filtros -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_filtros"
+                    style="@style/Widget.IoTelito.Button.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/btn_filtros"
+                    android:textSize="13sp"
+                    app:icon="@drawable/ic_tune"
+                    app:iconGravity="textStart"
+                    app:iconPadding="6dp"
+                    app:iconTint="@color/io_teal" />
+
+                <TextView
+                    android:id="@+id/tv_limpiar_filtros"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="4dp"
+                    android:text="@string/btn_limpiar_filtros"
+                    android:textColor="@color/io_text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_estado_disponibilidad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="16dp"
+                android:text="@string/consultando_disponibilidad"
+                android:textColor="@color/io_text_secondary"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_hoteles"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:padding="16dp"
+                    tools:listitem="@layout/item_hotel_card_vertical" />
+
+                <TextView
+                    android:id="@+id/tv_vacio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginHorizontal="32dp"
+                    android:gravity="center"
+                    android:text="@string/sin_resultados_hoteles"
+                    android:textColor="@color/io_text_muted"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Desplegable de ciudades (aparece al tocar/escribir en el buscador) -->
+        <FrameLayout
+            android:id="@+id/overlay_desplegable_ciudades"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#40000000"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_desplegable_ciudades"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="6dp"
+                app:strokeColor="@color/io_border"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingVertical="4dp">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_ciudades_sugeridas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:overScrollMode="ifContentScrolls"
+                        tools:listitem="@layout/item_destino_sugerido" />
+
+                    <TextView
+                        android:id="@+id/tv_sin_ciudades_sugeridas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:paddingHorizontal="20dp"
+                        android:paddingVertical="20dp"
+                        android:text="@string/sin_ciudades_encontradas"
+                        android:textColor="@color/io_text_muted"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
     </FrameLayout>
 
 </LinearLayout>

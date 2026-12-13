@@ -64,6 +64,7 @@
                 tools:text="Hotel Miraflores Park" />
 
             <TextView
+                android:id="@+id/tv_chat_estado"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/io_teal"

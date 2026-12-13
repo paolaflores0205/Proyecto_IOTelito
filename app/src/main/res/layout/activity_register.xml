@@ -129,9 +129,12 @@
                     android:id="@+id/register_document_type_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
+                    android:clickable="true"
+                    android:cursorVisible="false"
                     android:focusable="false"
                     android:inputType="none"
                     android:text="@string/register_document_default"
+                    android:textColor="@color/io_text_primary"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -219,6 +222,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 app:endIconMode="password_toggle"
+                app:errorIconDrawable="@null"
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -226,6 +230,32 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:hint="@string/register_password_hint"
+                    android:inputType="textPassword"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/TextAppearance.IoTelito.FieldLabel"
+                android:layout_marginTop="14dp"
+                android:text="@string/register_confirm_password"
+                android:textStyle="bold" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/register_confirm_password_layout"
+                style="@style/Widget.IoTelito.Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:endIconMode="password_toggle"
+                app:errorIconDrawable="@null"
+                app:hintEnabled="false">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/register_confirm_password_edit_text"
+                    android:saveEnabled="false"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:hint="@string/register_confirm_password_hint"
                     android:inputType="textPassword"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -278,13 +308,42 @@
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_registrarme"
-                style="@style/Widget.IoTelito.Button.Primary"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="20dp"
-                android:text="@string/register_button" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_registrarme"
+                    style="@style/Widget.IoTelito.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:text="@string/register_button" />
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/progress_registrar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:elevation="6dp"
+                    android:indeterminate="true"
+                    android:visibility="gone"
+                    app:indicatorColor="@color/white"
+                    app:indicatorSize="22dp"
+                    app:trackColor="@android:color/transparent"
+                    app:trackThickness="2.5dp" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_registro_cargando"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Creando tu cuenta…"
+                android:textColor="@color/io_text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -74,9 +74,12 @@ public class ReservasAdapter extends RecyclerView.Adapter<ReservasAdapter.Reserv
             binding.tvEstado.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(
                     itemView.getContext(), EstadoCheckoutUi.colorFondo(reserva.estado))));
             boolean pendiente = reserva.estado == ReservaAdmin.EstadoCheckout.CHECKOUT_PENDIENTE;
+            boolean mostrarTaxi = reserva.tieneTaxi
+                    || pendiente
+                    || reserva.estado == ReservaAdmin.EstadoCheckout.FINALIZADA;
             binding.tvAlerta.setVisibility(pendiente ? View.VISIBLE : View.GONE);
             binding.btnCheckout.setVisibility(pendiente ? View.VISIBLE : View.GONE);
-            binding.btnTaxi.setVisibility(reserva.tieneTaxi ? View.VISIBLE : View.GONE);
+            binding.btnTaxi.setVisibility(mostrarTaxi ? View.VISIBLE : View.GONE);
             binding.btnDetalle.setOnClickListener(v -> listener.onDetalle(reserva));
             binding.btnCheckout.setOnClickListener(v -> listener.onDetalle(reserva));
             binding.btnTaxi.setOnClickListener(v -> listener.onTaxi(reserva));

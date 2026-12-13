@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.proyecto_iotelito.MainActivity;
 import com.example.proyecto_iotelito.R;
 import com.example.proyecto_iotelito.data.ReservaRepository;
 import com.example.proyecto_iotelito.data.SampleData;
@@ -92,6 +93,13 @@ public class ConfirmacionReservaActivity extends AppCompatActivity {
         configurarTeclado(findViewById(R.id.scroll_confirmacion), etNumero, etVencimiento, etCvv);
 
         findViewById(R.id.btn_confirmar_reserva).setOnClickListener(v -> onConfirmar());
+        findViewById(R.id.btn_volver_inicio_error).setOnClickListener(v -> {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra(MainActivity.EXTRA_OPEN_TAB, R.id.nav_explorar);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
+        });
         });
     }
 
@@ -246,12 +254,17 @@ public class ConfirmacionReservaActivity extends AppCompatActivity {
         }
 
         if (hotel == null) return;
+        TextView tvError = findViewById(R.id.tv_error_reserva);
+        View btnVolverInicioError = findViewById(R.id.btn_volver_inicio_error);
+        tvError.setVisibility(View.GONE);
+        btnVolverInicioError.setVisibility(View.GONE);
         String codigo = String.format(Locale.getDefault(), "IOT-%04d-%04d",
                 hotel.id, new Random().nextInt(9000) + 1000);
 
         findViewById(R.id.btn_confirmar_reserva).setEnabled(false);
         ReservaRepository repository = ReservaRepository.getInstance(this);
-        com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this, () -> {
+        String nombreCliente = com.example.proyecto_iotelito.data.PerfilRepository.cargar(this).name;
+        com.example.proyecto_iotelito.data.ClientLocalTasks.runWithError(this, this, () -> {
         Hotel current = com.example.proyecto_iotelito.data.HotelCatalogRepository.buscar(this, hotel.id);
         if (current == null || !current.active || !current.hasInventory) {
             throw new IllegalArgumentException("El hotel ya no tiene disponibilidad para reservar.");
@@ -267,7 +280,7 @@ public class ConfirmacionReservaActivity extends AppCompatActivity {
                 opcionHabitaciones.resumenCodigos(),
                 opcionHabitaciones.habitaciones().stream()
                         .map(habitacion -> habitacion.id)
-                        .collect(java.util.stream.Collectors.toList()), tarjeta);
+                        .collect(java.util.stream.Collectors.toList()), tarjeta, nombreCliente);
         }, reserva -> {
 
         findViewById(R.id.btn_confirmar_reserva).setEnabled(false);
@@ -281,7 +294,17 @@ public class ConfirmacionReservaActivity extends AppCompatActivity {
         bookingSelection.putInto(intent);
         startActivity(intent);
         finish();
-        }, () -> findViewById(R.id.btn_confirmar_reserva).setEnabled(true));
+        }, error -> {
+            findViewById(R.id.btn_confirmar_reserva).setEnabled(true);
+            String mensaje = error instanceof IllegalArgumentException && error.getMessage() != null
+                    ? error.getMessage()
+                    : "No se pudo registrar la reserva. Revisa tu conexión e intenta nuevamente.";
+            tvError.setText(mensaje);
+            tvError.setVisibility(View.VISIBLE);
+            btnVolverInicioError.setVisibility(View.VISIBLE);
+            ScrollView scroll = findViewById(R.id.scroll_confirmacion);
+            scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
+        });
     }
 
     private String formatMoney(double amount) {

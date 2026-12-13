@@ -141,6 +141,15 @@
                 android:text="@string/btn_realizar_checkout" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_solicitar_servicios"
+                style="@style/Widget.IoTelito.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:text="Solicitar servicios adicionales"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_chatear"
                 style="@style/Widget.IoTelito.Button.Primary"
                 android:layout_width="match_parent"

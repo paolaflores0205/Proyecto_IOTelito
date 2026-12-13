@@ -43,7 +43,11 @@ public class AdminReservasFragment extends Fragment {
         adapter = new ReservasAdapter(new ReservasAdapter.OnReservaActionListener() {
             @Override public void onDetalle(ReservaAdmin reserva) { abrirCheckout(reserva.id); }
             @Override public void onTaxi(ReservaAdmin reserva) {
-                startActivity(new Intent(requireContext(), EstadoTaxiActivity.class));
+                Intent intent = new Intent(requireContext(), EstadoTaxiActivity.class);
+                intent.putExtra(EstadoTaxiActivity.EXTRA_RESERVA_ID, reserva.id);
+                intent.putExtra(EstadoTaxiActivity.EXTRA_HUESPED, reserva.huespedNombre);
+                intent.putExtra(EstadoTaxiActivity.EXTRA_HABITACION, reserva.habitacion);
+                startActivity(intent);
             }
         });
         binding.rvReservas.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -51,7 +55,7 @@ public class AdminReservasFragment extends Fragment {
         binding.etBuscar.addTextChangedListener(new SimpleTextWatcher(this::renderReservas));
         binding.chipGroupEstado.setOnCheckedStateChangeListener((group, ids) -> renderReservas());
         binding.chipGroupFecha.setOnCheckedStateChangeListener((group, ids) -> renderReservas());
-        binding.chipProximas.setChecked(true);
+        binding.chipTodasEstados.setChecked(true);
         binding.chipTodasFechas.setChecked(true);
         if (remote) {
             new com.example.proyecto_iotelito.data.hoteladmin.FirebaseHotelOperations(requireContext()).reservations()
@@ -95,6 +99,7 @@ public class AdminReservasFragment extends Fragment {
         if (id == R.id.chip_proximas) return ReservaAdmin.EstadoCheckout.PROXIMA;
         if (id == R.id.chip_hospedados) return ReservaAdmin.EstadoCheckout.HOSPEDADO;
         if (id == R.id.chip_checkout) return ReservaAdmin.EstadoCheckout.CHECKOUT_PENDIENTE;
+        if (id == R.id.chip_finalizadas) return ReservaAdmin.EstadoCheckout.FINALIZADA;
         return null;
     }
 

@@ -52,17 +52,12 @@ public class TaxistaAsignadoActivity extends AppCompatActivity {
                     pintar(pedido);
                 },
                 error -> TaxiUi.status(this, error));
-        com.google.android.material.button.MaterialButton follow =
-                new com.google.android.material.button.MaterialButton(this);
-        follow.setText("Ver mapa y código QR");
-        follow.setOnClickListener(
-                v ->
-                        startActivity(
-                                new Intent(this, SeguimientoTaxiActivity.class)
-                                        .putExtra(TaxiRepository.EXTRA_ID, id)));
-        android.view.ViewGroup content = findViewById(android.R.id.content);
-        android.widget.LinearLayout shell = (android.widget.LinearLayout) content.getChildAt(0);
-        shell.addView(follow);
+        findViewById(R.id.btn_ver_mapa_qr)
+                .setOnClickListener(
+                        v ->
+                                startActivity(
+                                        new Intent(this, SeguimientoTaxiActivity.class)
+                                                .putExtra(TaxiRepository.EXTRA_ID, id)));
     }
 
     private void publicarEstadoActual() {
@@ -144,6 +139,18 @@ public class TaxistaAsignadoActivity extends AppCompatActivity {
                 .setVisibility(
                         conductor.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         ((TextView) findViewById(R.id.tv_taxi_conductor)).setText(conductor);
+        android.view.View btnChat = findViewById(R.id.btn_chatear_conductor);
+        btnChat.setVisibility(
+                conductor.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (!conductor.isEmpty()) {
+            int serviceId = pedido.optInt("id", getIntent().getIntExtra(TaxiRepository.EXTRA_ID, -1));
+            btnChat.setOnClickListener(
+                    v ->
+                            startActivity(
+                                    com.example.proyecto_iotelito.ui.taxista.ChatPasajeroTaxistaActivity
+                                            .createIntent(this, conductor, null)
+                                            .putExtra(TaxiRepository.EXTRA_ID, serviceId)));
+        }
         ((TextView) findViewById(R.id.tv_taxi_aviso))
                 .setText(
                         estado == TaxiRepository.Estado.FINALIZADO

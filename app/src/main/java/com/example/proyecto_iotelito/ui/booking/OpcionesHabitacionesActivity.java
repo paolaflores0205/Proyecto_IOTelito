@@ -9,10 +9,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.proyecto_iotelito.MainActivity;
 import com.example.proyecto_iotelito.R;
 import com.example.proyecto_iotelito.model.Hotel;
 import com.example.proyecto_iotelito.model.OpcionHabitaciones;
 import com.example.proyecto_iotelito.model.hoteladmin.Habitacion;
+import com.example.proyecto_iotelito.ui.hoteles.ListaHotelesActivity;
 
 import java.util.Collections;
 import java.util.List;
@@ -50,7 +52,12 @@ public class OpcionesHabitacionesActivity extends AppCompatActivity {
             explicacion.setText(R.string.catalogo_habitaciones_explicacion);
         }
 
+        findViewById(R.id.btn_ver_todos_hoteles).setOnClickListener(v -> irATodosLosHoteles());
+        findViewById(R.id.btn_volver_inicio_opciones).setOnClickListener(v -> irAlInicio());
+
         List<Habitacion> inventory = com.example.proyecto_iotelito.data.InventarioCliente.habitaciones(hotel);
+        View layoutSinOpciones = findViewById(R.id.layout_sin_opciones);
+        View accionesSinOpciones = findViewById(R.id.acciones_sin_opciones);
         java.util.function.Consumer<List<OpcionHabitaciones>> mostrarOpciones = disponibles -> {
         RecyclerView recyclerView = findViewById(R.id.rv_opciones_habitaciones);
         TextView vacio = findViewById(R.id.tv_sin_opciones);
@@ -63,7 +70,8 @@ public class OpcionesHabitacionesActivity extends AppCompatActivity {
                 opcion -> abrirDetalle(hotelId, seleccion, opcion, !modoReserva)));
 
         boolean sinOpciones = disponibles.isEmpty();
-        vacio.setVisibility(sinOpciones ? View.VISIBLE : View.GONE);
+        layoutSinOpciones.setVisibility(sinOpciones ? View.VISIBLE : View.GONE);
+        accionesSinOpciones.setVisibility(sinOpciones ? View.VISIBLE : View.GONE);
         vacio.setText(modoReserva
                 ? R.string.sin_combinaciones_habitaciones : R.string.sin_habitaciones_disponibles);
         recyclerView.setVisibility(sinOpciones ? View.GONE : View.VISIBLE);
@@ -74,7 +82,8 @@ public class OpcionesHabitacionesActivity extends AppCompatActivity {
             Runnable consultar = () -> {
                 TextView estado = findViewById(R.id.tv_sin_opciones);
                 estado.setText(R.string.consultando_disponibilidad);
-                estado.setVisibility(View.VISIBLE);
+                layoutSinOpciones.setVisibility(View.VISIBLE);
+                accionesSinOpciones.setVisibility(View.GONE);
                 estado.setOnClickListener(null);
                 findViewById(R.id.rv_opciones_habitaciones).setVisibility(View.GONE);
                 com.example.proyecto_iotelito.data.ClientLocalTasks.runWithError(this, this,
@@ -84,6 +93,7 @@ public class OpcionesHabitacionesActivity extends AppCompatActivity {
                         mostrarOpciones, error -> {
                             estado.setText(error instanceof IllegalArgumentException
                                     ? error.getMessage() : getString(R.string.error_disponibilidad_reintentar));
+                            accionesSinOpciones.setVisibility(View.VISIBLE);
                             estado.setOnClickListener(v -> recreate());
                         });
             };
@@ -92,6 +102,23 @@ public class OpcionesHabitacionesActivity extends AppCompatActivity {
             mostrarOpciones.accept(com.example.proyecto_iotelito.data.InventarioCliente.individuales(inventory));
         }
         });
+    }
+
+    private void irAlInicio() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_OPEN_TAB, R.id.nav_explorar);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+
+    private void irATodosLosHoteles() {
+        Intent inicio = new Intent(this, MainActivity.class);
+        inicio.putExtra(MainActivity.EXTRA_OPEN_TAB, R.id.nav_explorar);
+        inicio.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent lista = new Intent(this, ListaHotelesActivity.class);
+        startActivities(new Intent[]{inicio, lista});
+        finish();
     }
 
     private void abrirDetalle(int hotelId, BookingSelection seleccion,

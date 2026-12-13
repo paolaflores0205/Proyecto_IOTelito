@@ -33,8 +33,14 @@ import java.util.concurrent.ThreadLocalRandom;
 /** Reservas del cliente autenticado. Los bloqueos por noche se crean en la misma transacción. */
 final class FirebaseReservaStore {
     private static final FirebaseFirestore DB = FirebaseFirestore.getInstance();
+    private static final androidx.lifecycle.MutableLiveData<String> ERROR_OBSERVACION =
+            new androidx.lifecycle.MutableLiveData<>(null);
 
     private FirebaseReservaStore() { }
+
+    static LiveData<String> observarError() {
+        return ERROR_OBSERVACION;
+    }
 
     static LiveData<List<Reserva>> observarTodas() {
         String uid = requireUid();
@@ -58,11 +64,17 @@ final class FirebaseReservaStore {
             }
             @Override protected void onActive() {
                 int ticket=++generation;
+                ERROR_OBSERVACION.setValue(null);
                 bookingsListener=DB.collection("reservations").whereEqualTo("clientUid",uid)
                     .addSnapshotListener((snapshot,error)->{
                         FirebaseUser current=FirebaseAuth.getInstance().getCurrentUser();
                         if(ticket!=generation||current==null||!uid.equals(current.getUid()))return;
-                        if(error!=null){Log.e("FirebaseReserva","No se pudieron cargar las reservas",error);return;}
+                        if(error!=null){
+                            Log.e("FirebaseReserva","No se pudieron cargar las reservas",error);
+                            ERROR_OBSERVACION.setValue(fallo(error).getMessage());
+                            return;
+                        }
+                        ERROR_OBSERVACION.setValue(null);
                         rows=convertir(snapshot);publish();
                     });
                 receiptsListener=DB.collection("hotelCheckouts").whereEqualTo("clientUid",uid)
@@ -125,6 +137,12 @@ final class FirebaseReservaStore {
     static Reserva agregar(Hotel hotel, LocalDate entrada, LocalDate salida, String huespedes,
                            double total, String codigo, String habitaciones, String codigos,
                            List<Integer> roomIds, TarjetaSimulada tarjeta) {
+        return agregar(hotel, entrada, salida, huespedes, total, codigo, habitaciones, codigos, roomIds, tarjeta, null);
+    }
+
+    static Reserva agregar(Hotel hotel, LocalDate entrada, LocalDate salida, String huespedes,
+                           double total, String codigo, String habitaciones, String codigos,
+                           List<Integer> roomIds, TarjetaSimulada tarjeta, String clientNameFallback) {
         if (tarjeta == null) throw new IllegalArgumentException("Registra una tarjeta de prueba para confirmar la reserva.");
         BookingDatePolicy.validar(entrada,salida);
         String uid = requireUid();
@@ -146,11 +164,18 @@ final class FirebaseReservaStore {
             }
         }
 
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        String displayName = currentUser == null ? null : currentUser.getDisplayName();
+        if (displayName == null || displayName.trim().isEmpty()) {
+            displayName = clientNameFallback != null && !clientNameFallback.trim().isEmpty()
+                    ? clientNameFallback.trim()
+                    : currentUser != null && currentUser.getEmail() != null ? currentUser.getEmail() : "Huésped";
+        }
         Map<String, Object> data = new HashMap<>();
         data.putAll(tarjeta.campos());
         data.put("id", id);
         data.put("clientUid", uid);
-        data.put("clientName", com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser().getDisplayName());
+        data.put("clientName", displayName);
         data.put("hotelName", hotel.name);
         data.put("hotelId", hotel.id);
         data.put("roomIds", roomIds);

@@ -65,6 +65,15 @@ public class CheckoutActivity extends AppCompatActivity {
         bindRow(R.id.row_monto_preautorizado, R.string.label_monto_preautorizado, formatMoney(reserva.precioTotal));
         bindRow(R.id.row_consumos_adicionales, R.string.label_consumos_adicionales, formatMoney(0));
         ((TextView) findViewById(R.id.tv_total_liquidar)).setText(formatMoney(reserva.precioTotal));
+        if (checkoutRemoto) {
+            com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this,
+                    () -> com.example.proyecto_iotelito.data.ReservaServiciosRepository.listar(reserva.id),
+                    lines -> {
+                        double extras = com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.servicesTotal(lines);
+                        bindRow(R.id.row_consumos_adicionales, R.string.label_consumos_adicionales, formatMoney(extras));
+                        ((TextView) findViewById(R.id.tv_total_liquidar)).setText(formatMoney(reserva.precioTotal + extras));
+                    });
+        }
 
         elegibleTaxi = com.example.proyecto_iotelito.data.TaxiBenefitPolicy.cumpleMonto(reserva, hotel);
         ((TextView) findViewById(R.id.tv_desc_taxi_cortesia)).setText(

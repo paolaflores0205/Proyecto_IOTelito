@@ -190,6 +190,15 @@
                     android:orientation="vertical" android:padding="20dp">
                     <TextView style="@style/TaxiTrackingLabel" android:text="@string/taxi_seguimiento_conductor" />
                     <TextView android:id="@+id/tv_taxi_conductor" style="@style/TaxiTrackingValue" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_chatear_conductor"
+                        style="@style/Widget.IoTelito.Button.Outline"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/taxi_chat_conductor"
+                        app:icon="@drawable/ic_chat"
+                        app:iconGravity="textStart" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -209,10 +218,17 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:background="@color/white" android:paddingHorizontal="16dp" android:paddingVertical="10dp">
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_volver_taxi"
+            android:id="@+id/btn_ver_mapa_qr"
             style="@style/Widget.IoTelito.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="48dp"
+            android:text="@string/taxi_ver_mapa_qr" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_volver_taxi"
+            style="@style/Widget.IoTelito.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
             android:text="@string/taxi_seguimiento_volver" />
     </LinearLayout>
 </LinearLayout>

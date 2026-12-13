@@ -1,71 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_sheet_top"
-    android:orientation="vertical">
+    android:background="@drawable/bg_sheet_top">
 
     <View
+        android:id="@+id/drag_handle"
         android:layout_width="36dp"
         android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_drag_handle" />
+        android:background="@drawable/bg_drag_handle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- header -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/header_filtros"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingTop="16dp">
+        android:paddingTop="14dp"
+        android:paddingBottom="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/drag_handle">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:text="@string/titulo_filtros"
             android:textColor="@color/io_text_primary"
             android:textSize="18sp"
-            android:textStyle="bold"
-            android:text="@string/titulo_filtros" />
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/iv_cerrar_filtros"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_cancel"
-            android:tint="@color/io_text_secondary"
-            android:clickable="true"
-            android:focusable="true"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_cerrar" />
+            android:clickable="true"
+            android:contentDescription="@string/cd_cerrar"
+            android:focusable="true"
+            android:padding="2dp"
+            android:src="@drawable/ic_cancel"
+            app:tint="@color/io_text_secondary" />
     </LinearLayout>
 
-    <ScrollView
-        android:layout_width="match_parent"
+    <View
+        android:id="@+id/divider_header"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/io_border"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header_filtros" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll_filtros"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:maxHeight="420dp"
-        tools:ignore="Suspicious0dp">
+        android:fadeScrollbars="false"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="vertical"
+        app:layout_constrainedHeight="true"
+        app:layout_constraintBottom_toTopOf="@id/divider_footer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_max="420dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/divider_header"
+        app:layout_constraintVertical_chainStyle="packed">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingBottom="8dp">
+            android:paddingBottom="12dp">
 
             <!-- Calificación -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/label_calificacion_minima"
                 android:textColor="@color/io_text_primary"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:text="@string/label_calificacion_minima" />
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -77,68 +103,68 @@
                     android:id="@+id/iv_star_1"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_calificacion_estrella"
+                    android:focusable="true"
                     android:padding="4dp"
                     android:src="@drawable/ic_star_border"
-                    android:tint="@color/io_star"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_calificacion_estrella" />
+                    app:tint="@color/io_star" />
 
                 <ImageView
                     android:id="@+id/iv_star_2"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_calificacion_estrella"
+                    android:focusable="true"
                     android:padding="4dp"
                     android:src="@drawable/ic_star_border"
-                    android:tint="@color/io_star"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_calificacion_estrella" />
+                    app:tint="@color/io_star" />
 
                 <ImageView
                     android:id="@+id/iv_star_3"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_calificacion_estrella"
+                    android:focusable="true"
                     android:padding="4dp"
                     android:src="@drawable/ic_star_border"
-                    android:tint="@color/io_star"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_calificacion_estrella" />
+                    app:tint="@color/io_star" />
 
                 <ImageView
                     android:id="@+id/iv_star_4"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_calificacion_estrella"
+                    android:focusable="true"
                     android:padding="4dp"
                     android:src="@drawable/ic_star_border"
-                    android:tint="@color/io_star"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_calificacion_estrella" />
+                    app:tint="@color/io_star" />
 
                 <ImageView
                     android:id="@+id/iv_star_5"
                     android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:contentDescription="@string/cd_calificacion_estrella"
+                    android:focusable="true"
                     android:padding="4dp"
                     android:src="@drawable/ic_star_border"
-                    android:tint="@color/io_star"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_calificacion_estrella" />
+                    app:tint="@color/io_star" />
 
                 <TextView
                     android:id="@+id/tv_calificacion_valor"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
                     android:layout_gravity="center_vertical"
+                    android:layout_marginStart="8dp"
                     android:textColor="@color/io_text_secondary"
                     android:textSize="13sp"
                     tools:text="Cualquiera" />
@@ -147,24 +173,24 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:background="@color/io_border" />
 
             <!-- Precio -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:text="@string/label_rango_precio"
                     android:textColor="@color/io_text_primary"
                     android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:text="@string/label_rango_precio" />
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_precio_valor"
@@ -182,11 +208,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:stepSize="10"
+                app:haloColor="@color/io_teal_light"
+                app:labelBehavior="floating"
                 app:thumbColor="@color/io_teal"
                 app:trackColorActive="@color/io_teal"
-                app:trackColorInactive="@color/io_border"
-                app:haloColor="@color/io_teal_light"
-                app:labelBehavior="floating" />
+                app:trackColorInactive="@color/io_border" />
 
             <View
                 android:layout_width="match_parent"
@@ -196,37 +222,39 @@
 
             <!-- Servicios -->
             <TextView
+                android:id="@+id/tv_label_servicios"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/label_servicios"
                 android:textColor="@color/io_text_primary"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:text="@string/label_servicios" />
+                android:textStyle="bold" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipgroup_servicios"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:singleSelection="false"
-                app:chipSpacingHorizontal="8dp" />
+                app:chipSpacingHorizontal="8dp"
+                app:singleSelection="false" />
 
             <View
+                android:id="@+id/divider_servicios"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:background="@color/io_border" />
 
             <!-- Ordenar -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/label_ordenar"
                 android:textColor="@color/io_text_primary"
                 android:textSize="13sp"
-                android:textStyle="bold"
-                android:text="@string/label_ordenar" />
+                android:textStyle="bold" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/chipgroup_orden"
@@ -234,9 +262,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp"
-                app:singleSelection="true"
+                app:chipSpacingHorizontal="8dp"
                 app:selectionRequired="false"
-                app:chipSpacingHorizontal="8dp">
+                app:singleSelection="true">
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_orden_menor_mayor"
@@ -244,12 +272,12 @@
                     android:layout_height="wrap_content"
                     android:checkable="true"
                     android:text="@string/orden_menor_a_mayor"
+                    android:textColor="@color/chip_text_color"
                     android:textSize="12sp"
+                    app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_bg_color"
                     app:chipStrokeColor="@color/chip_stroke_color"
-                    app:chipStrokeWidth="1dp"
-                    app:checkedIconVisible="false"
-                    android:textColor="@color/chip_text_color" />
+                    app:chipStrokeWidth="1dp" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_orden_mayor_menor"
@@ -257,32 +285,49 @@
                     android:layout_height="wrap_content"
                     android:checkable="true"
                     android:text="@string/orden_mayor_a_menor"
+                    android:textColor="@color/chip_text_color"
                     android:textSize="12sp"
+                    app:checkedIconVisible="false"
                     app:chipBackgroundColor="@color/chip_bg_color"
                     app:chipStrokeColor="@color/chip_stroke_color"
-                    app:chipStrokeWidth="1dp"
-                    app:checkedIconVisible="false"
-                    android:textColor="@color/chip_text_color" />
+                    app:chipStrokeWidth="1dp" />
             </com.google.android.material.chip.ChipGroup>
 
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
+
+    <View
+        android:id="@+id/divider_footer"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/io_border"
+        app:layout_constraintBottom_toTopOf="@id/footer_acciones"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/scroll_filtros" />
 
     <!-- acciones -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/footer_acciones"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:background="@color/white"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingVertical="16dp">
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/divider_footer">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_limpiar_sheet"
             style="@style/Widget.IoTelito.Button.Outline"
             android:layout_width="0dp"
             android:layout_height="48dp"
-            android:layout_weight="1"
             android:layout_marginEnd="8dp"
+            android:layout_weight="1"
             android:text="@string/btn_limpiar_filtros" />
 
         <com.google.android.material.button.MaterialButton
@@ -290,9 +335,9 @@
             style="@style/Widget.IoTelito.Button.Primary"
             android:layout_width="0dp"
             android:layout_height="48dp"
-            android:layout_weight="1"
             android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:text="@string/btn_aplicar_filtros" />
     </LinearLayout>
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

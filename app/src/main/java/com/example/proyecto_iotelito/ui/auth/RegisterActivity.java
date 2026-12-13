@@ -32,6 +32,7 @@ public class RegisterActivity extends AppCompatActivity {
     private TextInputLayout birthdateLayout;
     private TextInputLayout emailLayout;
     private TextInputLayout passwordLayout;
+    private TextInputLayout confirmPasswordLayout;
     private TextInputLayout phoneLayout;
     private TextInputLayout addressLayout;
 
@@ -41,6 +42,7 @@ public class RegisterActivity extends AppCompatActivity {
     private TextInputEditText birthdateEditText;
     private TextInputEditText emailEditText;
     private TextInputEditText passwordEditText;
+    private TextInputEditText confirmPasswordEditText;
     private TextInputEditText phoneEditText;
     private TextInputEditText addressEditText;
     private String fotoPreparada;
@@ -66,16 +68,29 @@ public class RegisterActivity extends AppCompatActivity {
         setupBirthdateInput();
         com.example.proyecto_iotelito.ui.common.FormKeyboard.attach(this,findViewById(R.id.scroll_registro),
                 namesEditText,lastnamesEditText,documentEditText,birthdateEditText,emailEditText,
-                passwordEditText,phoneEditText,addressEditText);
+                passwordEditText,confirmPasswordEditText,phoneEditText,addressEditText);
         if(savedInstanceState!=null)fotoPreparada=savedInstanceState.getString("foto_preparada");
         if(fotoPreparada!=null)com.example.proyecto_iotelito.data.HotelImageLoader.show(findViewById(R.id.iv_registro_foto),android.net.Uri.fromFile(new java.io.File(fotoPreparada)).toString());
         findViewById(R.id.btn_registro_foto).setOnClickListener(v->fotoPicker.launch("image/*"));
-        View.OnClickListener elegirTipo=v->new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("Tipo de documento").setItems(com.example.proyecto_iotelito.data.ClientProfileCodec.DOCUMENTS,(dialog,which)->{
-                    ((TextView)findViewById(R.id.register_document_type_edit_text)).setText(com.example.proyecto_iotelito.data.ClientProfileCodec.DOCUMENTS[which]);
-                    documentEditText.setInputType(which==0?android.text.InputType.TYPE_CLASS_NUMBER:android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
-                    documentEditText.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(which==0?8:12)});
-                }).show();
+        View.OnClickListener elegirTipo = v -> {
+            String[] docs = com.example.proyecto_iotelito.data.ClientProfileCodec.DOCUMENTS;
+            String actual = ((TextView) findViewById(R.id.register_document_type_edit_text)).getText().toString();
+            int seleccionado = 0;
+            for (int i = 0; i < docs.length; i++) {
+                if (docs[i].equals(actual)) { seleccionado = i; break; }
+            }
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle("Tipo de documento")
+                    .setSingleChoiceItems(docs, seleccionado, (dialog, which) -> {
+                        ((TextView) findViewById(R.id.register_document_type_edit_text)).setText(docs[which]);
+                        documentEditText.setInputType(which == 0
+                                ? android.text.InputType.TYPE_CLASS_NUMBER
+                                : android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+                        documentEditText.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(which == 0 ? 8 : 12)});
+                        dialog.dismiss();
+                    })
+                    .show();
+        };
         findViewById(R.id.register_document_type_edit_text).setOnClickListener(elegirTipo);
         ((TextInputLayout)findViewById(R.id.register_document_type_layout)).setEndIconOnClickListener(elegirTipo);
         findViewById(R.id.btn_registrarme).setOnClickListener(v -> attemptRegister());
@@ -95,6 +110,7 @@ public class RegisterActivity extends AppCompatActivity {
         String birthdate = valueOf(birthdateEditText.getText());
         String email = valueOf(emailEditText.getText());
         String password = passwordEditText.getText() == null ? "" : passwordEditText.getText().toString();
+        String confirmPassword = confirmPasswordEditText.getText() == null ? "" : confirmPasswordEditText.getText().toString();
         String phone = valueOf(phoneEditText.getText()).replace(" ", "");
         String address = valueOf(addressEditText.getText());
         boolean hasError = false;
@@ -121,6 +137,10 @@ public class RegisterActivity extends AppCompatActivity {
             passwordLayout.setError(errorPassword);
             hasError = true;
         }
+        if (TextUtils.isEmpty(confirmPassword) || !password.equals(confirmPassword)) {
+            confirmPasswordLayout.setError(getString(R.string.new_password_error_match));
+            hasError = true;
+        }
         if (hasError) return;
 
         final java.util.Map<String,Object> registration;
@@ -131,12 +151,11 @@ public class RegisterActivity extends AppCompatActivity {
             Toast.makeText(this,error.getMessage(),Toast.LENGTH_LONG).show();return;
         }
 
-        View submitButton = findViewById(R.id.btn_registrarme);
-        submitButton.setEnabled(false);
+        setRegistrando(true);
         FirebaseAuth auth = FirebaseAuth.getInstance();
         auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this, task -> {
             if (!task.isSuccessful()) {
-                submitButton.setEnabled(true);
+                setRegistrando(false);
                 Exception error = task.getException();
                 if (error instanceof FirebaseAuthUserCollisionException) {
                     emailLayout.setError(getString(R.string.register_error_email_exists));
@@ -150,7 +169,7 @@ public class RegisterActivity extends AppCompatActivity {
 
             FirebaseUser user = auth.getCurrentUser();
             if (user == null) {
-                submitButton.setEnabled(true);
+                setRegistrando(false);
                 Toast.makeText(this, R.string.register_error_generic, Toast.LENGTH_LONG).show();
                 return;
             }
@@ -163,19 +182,31 @@ public class RegisterActivity extends AppCompatActivity {
             profile.put("updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
             com.example.proyecto_iotelito.data.FirebaseProfileRepository.createClient(user.getUid(), profile)
                     .addOnSuccessListener(unused -> {
-                        user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(fullName).build());
-                        if(fotoPreparada==null){terminarRegistro(user,false);return;}
-                        com.example.proyecto_iotelito.data.PerfilRepository.guardarRemoto(this,user.getUid(),names,lastnames,phone,address,fotoPreparada)
-                                .addOnSuccessListener(saved -> terminarRegistro(user,false))
-                                .addOnFailureListener(error -> terminarRegistro(user,true));
+                        Runnable finalizar = () -> {
+                            if (fotoPreparada == null) { terminarRegistro(user, false); return; }
+                            com.example.proyecto_iotelito.data.PerfilRepository.guardarRemoto(this, user.getUid(), names, lastnames, phone, address, fotoPreparada)
+                                    .addOnSuccessListener(saved -> terminarRegistro(user, false))
+                                    .addOnFailureListener(error -> terminarRegistro(user, true));
+                        };
+                        user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(fullName).build())
+                                .addOnCompleteListener(profileTask -> finalizar.run());
                     })
                     .addOnFailureListener(error -> {
                         auth.signOut();
-                        submitButton.setEnabled(true);
+                        setRegistrando(false);
                         Toast.makeText(this, "Se creó la cuenta, pero no su perfil. Solicita al administrador completar users; no vuelvas a crear la cuenta.",
                                 Toast.LENGTH_LONG).show();
                     });
         });
+    }
+
+    private void setRegistrando(boolean cargando) {
+        com.google.android.material.button.MaterialButton btn = findViewById(R.id.btn_registrarme);
+        btn.setClickable(!cargando);
+        btn.setFocusable(!cargando);
+        btn.setText(cargando ? "" : getString(R.string.register_button));
+        findViewById(R.id.progress_registrar).setVisibility(cargando ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tv_registro_cargando).setVisibility(cargando ? View.VISIBLE : View.GONE);
     }
 
     private void bindFields() {
@@ -185,6 +216,7 @@ public class RegisterActivity extends AppCompatActivity {
         birthdateLayout = findViewById(R.id.register_birthdate_layout);
         emailLayout = findViewById(R.id.register_email_layout);
         passwordLayout = findViewById(R.id.register_password_layout);
+        confirmPasswordLayout = findViewById(R.id.register_confirm_password_layout);
         phoneLayout = findViewById(R.id.register_phone_layout);
         addressLayout = findViewById(R.id.register_address_layout);
 
@@ -194,6 +226,7 @@ public class RegisterActivity extends AppCompatActivity {
         birthdateEditText = findViewById(R.id.register_birthdate_edit_text);
         emailEditText = findViewById(R.id.register_email_edit_text);
         passwordEditText = findViewById(R.id.register_password_edit_text);
+        confirmPasswordEditText = findViewById(R.id.register_confirm_password_edit_text);
         phoneEditText = findViewById(R.id.register_phone_edit_text);
         addressEditText = findViewById(R.id.register_address_edit_text);
     }
@@ -205,6 +238,7 @@ public class RegisterActivity extends AppCompatActivity {
         birthdateLayout.setError(null);
         emailLayout.setError(null);
         passwordLayout.setError(null);
+        confirmPasswordLayout.setError(null);
         phoneLayout.setError(null);
         addressLayout.setError(null);
     }

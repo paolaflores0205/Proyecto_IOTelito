@@ -97,6 +97,8 @@
                     android:completionThreshold="1"
                     android:importantForAutofill="no"
                     android:maxLines="1"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:textColor="@color/io_text_primary"
                     android:textColorHint="@color/io_text_muted"
                     android:textSize="14sp" />
@@ -116,6 +118,7 @@
                 android:layout_marginTop="6dp"
                 app:endIconMode="password_toggle"
                 app:endIconTint="@color/io_teal"
+                app:errorIconDrawable="@null"
                 app:hintEnabled="false">
 
                 <com.google.android.material.textfield.TextInputEditText

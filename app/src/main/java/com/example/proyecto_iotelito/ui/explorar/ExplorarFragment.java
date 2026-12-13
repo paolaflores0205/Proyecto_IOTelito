@@ -2,7 +2,9 @@ package com.example.proyecto_iotelito.ui.explorar;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,23 +12,31 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.proyecto_iotelito.R;
 import com.example.proyecto_iotelito.data.PerfilRepository;
+import com.example.proyecto_iotelito.model.Hotel;
 import com.example.proyecto_iotelito.ui.booking.DetalleHotelActivity;
 import com.example.proyecto_iotelito.ui.booking.ResultadosActivity;
 import com.example.proyecto_iotelito.ui.hoteles.HotelAdapter;
 import com.example.proyecto_iotelito.ui.hoteles.ListaHotelesActivity;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.CompositeDateValidator;
-import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.DateValidatorPointForward;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -53,7 +63,9 @@ public class ExplorarFragment extends Fragment {
     private static final int MIN_NINOS = 0;
     private static final int MAX_NINOS = 10;
 
-    private EditText etDestino;
+    private TextView tvDestino;
+    private String destinoSeleccionado = "";
+    private final List<Hotel> hotelesActivos = new ArrayList<>();
     private TextView tvFechaEntrada;
     private TextView tvFechaSalida;
     private TextView tvHuespedes;
@@ -76,14 +88,9 @@ public class ExplorarFragment extends Fragment {
 
         actualizarSaludo(view);
 
-        etDestino = view.findViewById(R.id.et_destino);
-        etDestino.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                abrirResultados();
-                return true;
-            }
-            return false;
-        });
+        tvDestino = view.findViewById(R.id.tv_destino);
+        actualizarTextoDestino();
+        view.findViewById(R.id.row_destino).setOnClickListener(v -> mostrarSelectorDestino());
 
         inicializarFechasPorDefecto();
         tvFechaEntrada = view.findViewById(R.id.tv_fecha_entrada);
@@ -113,8 +120,10 @@ public class ExplorarFragment extends Fragment {
         rvRecomendados.setAdapter(recomendadosAdapter);
         com.example.proyecto_iotelito.data.HotelCatalogRepository.observar(requireContext())
                 .observe(getViewLifecycleOwner(), hoteles -> {
-                    List<com.example.proyecto_iotelito.model.Hotel> activos = new ArrayList<>();
-                    for (com.example.proyecto_iotelito.model.Hotel hotel : hoteles) if (hotel.active) activos.add(hotel);
+                    List<Hotel> activos = new ArrayList<>();
+                    for (Hotel hotel : hoteles) if (hotel.active) activos.add(hotel);
+                    hotelesActivos.clear();
+                    hotelesActivos.addAll(activos);
                     recomendadosAdapter.submitList(activos);
                 });
 
@@ -153,19 +162,22 @@ public class ExplorarFragment extends Fragment {
     private void mostrarSelectorFecha(boolean esEntrada) {
         List<CalendarConstraints.DateValidator> validadores = new ArrayList<>();
         validadores.add(DateValidatorPointForward.from(com.example.proyecto_iotelito.data.BookingDatePolicy.inicioCalendarioMillis()));
-        if (esEntrada) {
-            validadores.add(DateValidatorPointBackward.before(fechaSalidaMillis - ONE_DAY_MS));
-        } else {
+        if (!esEntrada) {
             validadores.add(DateValidatorPointForward.from(fechaEntradaMillis + ONE_DAY_MS));
         }
 
+        long seleccionInicial = esEntrada
+                ? fechaEntradaMillis
+                : Math.max(fechaSalidaMillis, fechaEntradaMillis + ONE_DAY_MS);
+
         CalendarConstraints constraints = new CalendarConstraints.Builder()
                 .setValidator(CompositeDateValidator.allOf(validadores))
+                .setOpenAt(seleccionInicial)
                 .build();
 
         MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText(esEntrada ? R.string.titulo_selector_fecha_entrada : R.string.titulo_selector_fecha_salida)
-                .setSelection(esEntrada ? fechaEntradaMillis : fechaSalidaMillis)
+                .setSelection(seleccionInicial)
                 .setCalendarConstraints(constraints)
                 .build();
 
@@ -278,10 +290,114 @@ public class ExplorarFragment extends Fragment {
         return textoAdultos + ", " + textoNinos;
     }
 
+    private void actualizarTextoDestino() {
+        if (TextUtils.isEmpty(destinoSeleccionado)) {
+            tvDestino.setText(R.string.hint_destino);
+            tvDestino.setTextColor(ContextCompat.getColor(requireContext(), R.color.io_text_muted));
+        } else {
+            tvDestino.setText(destinoSeleccionado);
+            tvDestino.setTextColor(ContextCompat.getColor(requireContext(), R.color.io_text_primary));
+        }
+    }
+
+    private void mostrarSelectorDestino() {
+        View sheetView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.sheet_seleccionar_destino, null);
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        dialog.setContentView(sheetView);
+
+        RecyclerView rvDestinos = sheetView.findViewById(R.id.rv_destinos);
+        int maxListPx = Math.min(
+                Math.round(380 * getResources().getDisplayMetrics().density),
+                Math.round(getResources().getDisplayMetrics().heightPixels * 0.48f));
+        ConstraintLayout.LayoutParams rvParams =
+                (ConstraintLayout.LayoutParams) rvDestinos.getLayoutParams();
+        rvParams.matchConstraintMaxHeight = maxListPx;
+        rvDestinos.setLayoutParams(rvParams);
+
+        int baseBottomPadding = rvDestinos.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(rvDestinos, (v, insets) -> {
+            Insets navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(),
+                    baseBottomPadding + navBars.bottom);
+            return insets;
+        });
+
+        dialog.setOnShowListener(dialogInterface -> {
+            View panel = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (panel != null) {
+                BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(panel);
+                behavior.setSkipCollapsed(true);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+            }
+        });
+
+        sheetView.findViewById(R.id.iv_cerrar_destino).setOnClickListener(v -> dialog.dismiss());
+
+        EditText etBuscarDestino = sheetView.findViewById(R.id.et_buscar_destino);
+        ImageView ivLimpiarBusqueda = sheetView.findViewById(R.id.iv_limpiar_busqueda_destino);
+        TextView tvSeccion = sheetView.findViewById(R.id.tv_seccion_destinos);
+        TextView tvSinDestinos = sheetView.findViewById(R.id.tv_sin_destinos);
+
+        List<CatalogoDestinos.DestinoOpcion> todasOpciones =
+                CatalogoDestinos.construirOpciones(hotelesActivos);
+        List<CatalogoDestinos.DestinoOpcion> visibles = new ArrayList<>();
+
+        DestinoSugeridoAdapter adapter = new DestinoSugeridoAdapter(visibles, opcion -> {
+            destinoSeleccionado = opcion.valorSeleccionado;
+            actualizarTextoDestino();
+            dialog.dismiss();
+        });
+        rvDestinos.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvDestinos.setAdapter(adapter);
+
+        Runnable aplicarFiltro = () -> {
+            String query = etBuscarDestino.getText().toString();
+            ivLimpiarBusqueda.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
+            tvSeccion.setText(query.trim().isEmpty()
+                    ? R.string.seccion_destinos_populares
+                    : R.string.seccion_destinos_coincidencias);
+            visibles.clear();
+            visibles.addAll(CatalogoDestinos.filtrar(todasOpciones, query));
+            adapter.notifyDataSetChanged();
+            boolean vacio = visibles.isEmpty();
+            rvDestinos.setVisibility(vacio ? View.GONE : View.VISIBLE);
+            tvSinDestinos.setVisibility(vacio ? View.VISIBLE : View.GONE);
+        };
+
+        ivLimpiarBusqueda.setOnClickListener(v -> etBuscarDestino.setText(""));
+        etBuscarDestino.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                aplicarFiltro.run();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
+        etBuscarDestino.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH && !visibles.isEmpty()) {
+                destinoSeleccionado = visibles.get(0).valorSeleccionado;
+                actualizarTextoDestino();
+                dialog.dismiss();
+                return true;
+            }
+            return false;
+        });
+
+        aplicarFiltro.run();
+        dialog.show();
+    }
+
     private void abrirResultados() {
-        String destino = etDestino.getText().toString().trim();
+        String destino = destinoSeleccionado == null ? "" : destinoSeleccionado.trim();
         if (TextUtils.isEmpty(destino)) {
-            destino = "Lima, Perú";
+            Toast.makeText(requireContext(), R.string.toast_selecciona_destino, Toast.LENGTH_SHORT).show();
+            mostrarSelectorDestino();
+            return;
         }
         int totalHuespedes = adultos + ninos;
         String resumen = formatearRangoFechas() + " · "
@@ -297,6 +413,57 @@ public class ExplorarFragment extends Fragment {
     private com.example.proyecto_iotelito.ui.booking.BookingSelection seleccionActual() {
         return new com.example.proyecto_iotelito.ui.booking.BookingSelection(
                 fechaEntradaMillis, fechaSalidaMillis, adultos, ninos);
+    }
+
+    private static final class DestinoSugeridoAdapter
+            extends RecyclerView.Adapter<DestinoSugeridoAdapter.ViewHolder> {
+
+        interface OnDestinoClick {
+            void onSelect(CatalogoDestinos.DestinoOpcion opcion);
+        }
+
+        private final List<CatalogoDestinos.DestinoOpcion> items;
+        private final OnDestinoClick listener;
+
+        DestinoSugeridoAdapter(List<CatalogoDestinos.DestinoOpcion> items, OnDestinoClick listener) {
+            this.items = items;
+            this.listener = listener;
+        }
+
+        @NonNull
+        @Override
+        public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View row = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_destino_sugerido, parent, false);
+            return new ViewHolder(row);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+            CatalogoDestinos.DestinoOpcion item = items.get(position);
+            holder.titulo.setText(item.titulo);
+            holder.subtitulo.setText(item.subtitulo);
+            holder.icono.setImageResource(R.drawable.ic_location_pin);
+            holder.itemView.setOnClickListener(v -> listener.onSelect(item));
+        }
+
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
+
+        static final class ViewHolder extends RecyclerView.ViewHolder {
+            final ImageView icono;
+            final TextView titulo;
+            final TextView subtitulo;
+
+            ViewHolder(@NonNull View itemView) {
+                super(itemView);
+                icono = itemView.findViewById(R.id.iv_icono_destino);
+                titulo = itemView.findViewById(R.id.tv_titulo_destino);
+                subtitulo = itemView.findViewById(R.id.tv_subtitulo_destino);
+            }
+        }
     }
 
 }

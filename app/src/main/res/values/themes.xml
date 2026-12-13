@@ -4,6 +4,14 @@
         <item name="colorPrimary">@color/io_teal</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/io_text_primary</item>
+        <item name="colorSurface">@color/io_surface</item>
+        <item name="colorSurfaceVariant">@color/io_surface_variant</item>
+        <item name="colorSurfaceContainer">@color/io_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/io_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/io_surface_variant</item>
+        <item name="colorOnSurface">@color/io_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/io_text_secondary</item>
+        <item name="colorOutline">@color/io_border</item>
         <item name="android:windowBackground">@color/io_background</item>
         <item name="android:statusBarColor">@color/io_background</item>
         <item name="android:windowLightStatusBar">true</item>

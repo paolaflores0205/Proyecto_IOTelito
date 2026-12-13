@@ -199,6 +199,7 @@
                     tools:text="Descripción del hotel..." />
 
                 <TextView
+                    android:id="@+id/tv_titulo_servicios"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -246,6 +247,16 @@
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:text="@string/atracciones_cercanas" />
+
+                <TextView
+                    android:id="@+id/tv_sin_atracciones"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/io_text_secondary"
+                    android:textSize="12sp"
+                    android:text="El hotel aún no registró lugares históricos cercanos."
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- carrusel de atracciones: se sale del padding para "asomar" el siguiente card -->

@@ -239,6 +239,17 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <TextView
+                android:id="@+id/tv_error_reserva"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@color/io_danger_bg"
+                android:padding="12dp"
+                android:textColor="@color/io_danger_text"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_confirmar_reserva"
                 style="@style/Widget.IoTelito.Button.Primary"
@@ -246,6 +257,15 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="16dp"
                 android:text="@string/btn_confirmar_reserva" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_volver_inicio_error"
+                style="@style/Widget.IoTelito.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/btn_volver_inicio"
+                android:visibility="gone" />
 
         </LinearLayout>
     </ScrollView>

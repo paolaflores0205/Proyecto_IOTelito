@@ -117,7 +117,7 @@ public final class HotelCatalogRepository {
     private static Attraction[] attractions(String text, Attraction[] fallback) {
         if (text == null) return fallback;
         List<Attraction> parsed = new ArrayList<>();
-        for (String entry : text.split(",")) {
+        for (String entry : text.split("[,;\\n]+")) {
             String value = entry.trim();
             if (value.isEmpty()) continue;
             int distanceStart = value.lastIndexOf('(');

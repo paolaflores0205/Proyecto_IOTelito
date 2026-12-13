@@ -150,7 +150,7 @@
                     android:paddingHorizontal="18dp"
                     android:paddingVertical="18dp">
 
-                    <!-- Nombres y Apellidos -->
+                    <!-- Nombres -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -161,82 +161,36 @@
 
                     <EditText
                         android:id="@+id/et_nombre"
-                        android:maxLength="80"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_input_field"
                         android:inputType="textCapWords"
+                        android:maxLength="80"
                         android:paddingHorizontal="14dp"
                         android:singleLine="true"
                         android:textColor="@color/io_text_primary"
                         android:textSize="14sp" />
 
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
-                        android:text="Apellidos" android:textColor="@color/io_text_secondary" android:textStyle="bold" />
-                    <EditText android:id="@+id/et_apellidos" android:layout_width="match_parent" android:layout_height="48dp"
-                        android:layout_marginTop="6dp" android:background="@drawable/bg_input_field" android:paddingHorizontal="14dp"
-                        android:inputType="textPersonName" android:singleLine="true" android:maxLength="79" android:imeOptions="actionNext" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
-                        android:text="@string/perfil_identidad_bloqueada" android:textSize="12sp" android:textColor="@color/io_text_secondary" />
-                    <!-- Tipo de Documento (Material Exposed Dropdown) -->
+                    <!-- Apellidos -->
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:text="Tipo de documento"
-                        android:textColor="@color/io_text_secondary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <EditText android:id="@+id/actv_tipo_doc" android:layout_width="match_parent" android:layout_height="48dp"
-                        android:layout_marginTop="6dp" android:background="@drawable/bg_input_field" android:paddingHorizontal="14dp"
-                        android:focusable="false" android:inputType="none" android:textColor="@color/io_text_secondary" />
-
-                    <!-- Número de Documento -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Número de documento"
+                        android:text="Apellidos"
                         android:textColor="@color/io_text_secondary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <EditText
-                        android:id="@+id/et_num_doc"
+                        android:id="@+id/et_apellidos"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_input_field"
-                        android:inputType="number"
-                        android:paddingHorizontal="14dp"
-                        android:singleLine="true"
-                        android:textColor="@color/io_text_primary"
-                        android:textSize="14sp" />
-
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
-                        android:text="Fecha de nacimiento" android:textColor="@color/io_text_secondary" android:textStyle="bold" />
-                    <EditText android:id="@+id/et_fecha_nacimiento" android:layout_width="match_parent" android:layout_height="48dp"
-                        android:layout_marginTop="6dp" android:background="@drawable/bg_input_field" android:paddingHorizontal="14dp"
-                        android:focusable="false" android:inputType="none" android:textColor="@color/io_text_secondary" />
-                    <!-- Correo Electrónico -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="Correo electrónico"
-                        android:textColor="@color/io_text_secondary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <EditText
-                        android:id="@+id/et_email"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="6dp"
-                        android:background="@drawable/bg_input_field"
-                        android:inputType="textEmailAddress"
+                        android:imeOptions="actionNext"
+                        android:inputType="textPersonName"
+                        android:maxLength="79"
                         android:paddingHorizontal="14dp"
                         android:singleLine="true"
                         android:textColor="@color/io_text_primary"
@@ -254,12 +208,12 @@
 
                     <EditText
                         android:id="@+id/et_telefono"
-                        android:maxLength="9"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_input_field"
                         android:inputType="number"
+                        android:maxLength="9"
                         android:paddingHorizontal="14dp"
                         android:singleLine="true"
                         android:textColor="@color/io_text_primary"
@@ -277,15 +231,129 @@
 
                     <EditText
                         android:id="@+id/et_domicilio"
-                        android:maxLength="500"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="6dp"
                         android:background="@drawable/bg_input_field"
                         android:inputType="textPostalAddress"
+                        android:maxLength="500"
                         android:paddingHorizontal="14dp"
                         android:singleLine="true"
                         android:textColor="@color/io_text_primary"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="18dp"
+                        android:background="@color/io_divider" />
+
+                    <!-- Tipo de Documento (solo lectura) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="Tipo de documento"
+                        android:textColor="@color/io_text_muted"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/actv_tipo_doc"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_input_readonly"
+                        android:clickable="false"
+                        android:cursorVisible="false"
+                        android:drawableEnd="@drawable/ic_lock"
+                        android:drawablePadding="8dp"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:paddingHorizontal="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/io_text_secondary"
+                        android:textSize="14sp" />
+
+                    <!-- Número de Documento (solo lectura) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Número de documento"
+                        android:textColor="@color/io_text_muted"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/et_num_doc"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_input_readonly"
+                        android:clickable="false"
+                        android:cursorVisible="false"
+                        android:drawableEnd="@drawable/ic_lock"
+                        android:drawablePadding="8dp"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:paddingHorizontal="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/io_text_secondary"
+                        android:textSize="14sp" />
+
+                    <!-- Fecha de Nacimiento (solo lectura) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Fecha de nacimiento"
+                        android:textColor="@color/io_text_muted"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/et_fecha_nacimiento"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_input_readonly"
+                        android:clickable="false"
+                        android:cursorVisible="false"
+                        android:drawableEnd="@drawable/ic_lock"
+                        android:drawablePadding="8dp"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:paddingHorizontal="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/io_text_secondary"
+                        android:textSize="14sp" />
+
+                    <!-- Correo Electrónico (solo lectura) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Correo electrónico"
+                        android:textColor="@color/io_text_muted"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/et_email"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_input_readonly"
+                        android:clickable="false"
+                        android:cursorVisible="false"
+                        android:drawableEnd="@drawable/ic_lock"
+                        android:drawablePadding="8dp"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:paddingHorizontal="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/io_text_secondary"
                         android:textSize="14sp" />
 
                 </LinearLayout>
@@ -308,6 +376,7 @@
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:text="Cancelar"
+                    android:textAllCaps="false"
                     android:textColor="@color/io_text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold"

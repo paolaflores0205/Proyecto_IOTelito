@@ -38,6 +38,10 @@ public final class ReservaRepository {
         return instance;
     }
 
+    public androidx.lifecycle.LiveData<String> observarError() {
+        return FirebaseReservaStore.observarError();
+    }
+
     public androidx.lifecycle.LiveData<List<Reserva>> observarTodas() {
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
             return FirebaseReservaStore.observarTodas();
@@ -85,10 +89,19 @@ public final class ReservaRepository {
                                    String huespedes, double precioTotal, String codigo,
                                    String habitaciones, String codigosHabitaciones,
                                    List<Integer> roomIds, TarjetaSimulada tarjeta) {
+        return agregarReserva(hotel, fechaEntrada, fechaSalida, huespedes, precioTotal, codigo,
+                habitaciones, codigosHabitaciones, roomIds, tarjeta, null);
+    }
+
+    public Reserva agregarReserva(Hotel hotel, LocalDate fechaEntrada, LocalDate fechaSalida,
+                                   String huespedes, double precioTotal, String codigo,
+                                   String habitaciones, String codigosHabitaciones,
+                                   List<Integer> roomIds, TarjetaSimulada tarjeta,
+                                   String clientNameFallback) {
         BookingDatePolicy.validar(fechaEntrada,fechaSalida);
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
             return FirebaseReservaStore.agregar(hotel, fechaEntrada, fechaSalida,
-                    huespedes, precioTotal, codigo, habitaciones, codigosHabitaciones, roomIds, tarjeta);
+                    huespedes, precioTotal, codigo, habitaciones, codigosHabitaciones, roomIds, tarjeta, clientNameFallback);
         }
         return database.runInTransaction((java.util.concurrent.Callable<Reserva>) () -> {
         Reserva reserva = new Reserva(

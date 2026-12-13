@@ -11,7 +11,13 @@
     <string name="saludo">Hola, %1$s 👋</string>
     <string name="subtitulo_inicio">¿Listo para tu estadía conectada?</string>
     <string name="label_destino">Destino</string>
-    <string name="hint_destino">Buscar ciudad, hotel o zona</string>
+    <string name="hint_destino">Selecciona ciudad o zona</string>
+    <string name="titulo_seleccionar_destino">¿A dónde vas?</string>
+    <string name="hint_buscar_destino">Buscar ciudad o zona (ej. Arequipa)</string>
+    <string name="seccion_destinos_populares">Destinos disponibles</string>
+    <string name="seccion_destinos_coincidencias">Coincidencias</string>
+    <string name="sin_destinos_encontrados">No encontramos ese destino. Prueba con Lima, Arequipa, Cusco, Paracas o Trujillo.</string>
+    <string name="toast_selecciona_destino">Selecciona un destino de la lista para buscar</string>
     <string name="label_fecha_entrada">Fecha de entrada</string>
     <string name="label_fecha_salida">Fecha de salida</string>
     <string name="label_huespedes">Huéspedes</string>
@@ -32,14 +38,20 @@
     <string name="btn_buscar_hoteles">Buscar hoteles</string>
     <string name="hoteles_recomendados">Hoteles recomendados</string>
     <string name="ver_todos">Ver todos</string>
+    <string name="btn_ver_todos_hoteles">Ver todos los hoteles</string>
     <string name="precio_por_noche">%1$s x noche</string>
 
     <!-- Lista completa de hoteles -->
     <string name="titulo_lista_hoteles">Todos los hoteles</string>
-    <string name="hint_buscar_hotel">Buscar por nombre o ciudad</string>
+    <string name="hint_buscar_hotel">Buscar ciudad (ej. Arequipa)</string>
+    <string name="sin_ciudades_encontradas">No encontramos esa ciudad en el catálogo.</string>
     <string name="btn_filtros">Filtros</string>
     <string name="btn_filtros_activos">Filtros (%1$d)</string>
     <string name="btn_limpiar_filtros">Limpiar</string>
+    <string name="filtro_favoritos">Favoritos</string>
+    <string name="filtro_solo_favoritos">Solo mis favoritos</string>
+    <string name="label_favoritos">Favoritos</string>
+    <string name="sin_hoteles_favoritos">Aún no tienes hoteles guardados en favoritos.</string>
     <string name="sin_resultados_hoteles">No se encontraron hoteles con estos filtros.</string>
     <string name="cd_cerrar">Cerrar</string>
 
@@ -60,6 +72,10 @@
     <plurals name="hoteles_encontrados_plural">
         <item quantity="one">%d hotel encontrado</item>
         <item quantity="other">%d hoteles encontrados</item>
+    </plurals>
+    <plurals name="btn_ver_hoteles_plural">
+        <item quantity="one">Ver %d hotel</item>
+        <item quantity="other">Ver %d hoteles</item>
     </plurals>
 
     <!-- Resultados -->
@@ -672,8 +688,10 @@
     <string name="register_address_hint">Av. Larco 123, Miraflores</string>
     <string name="register_button">Registrarme</string>
     <string name="register_success_demo">Cuenta creada. Ya puedes iniciar sesión.</string>
-    <string name="register_password_hint">Mínimo 6 caracteres</string>
-    <string name="register_error_password">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="register_password_hint">Mínimo 8 caracteres (letras y números)</string>
+    <string name="register_confirm_password">Confirmar contraseña</string>
+    <string name="register_confirm_password_hint">Repite tu contraseña</string>
+    <string name="register_error_password">La contraseña debe tener al menos 8 caracteres, con letras y números</string>
     <string name="register_error_network">No se pudo conectar con Firebase. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="register_error_generic">No se pudo crear la cuenta. Inténtalo de nuevo.</string>
     <string name="login_error_network">No se pudo conectar con Firebase. Revisa tu conexión e inténtalo de nuevo.</string>

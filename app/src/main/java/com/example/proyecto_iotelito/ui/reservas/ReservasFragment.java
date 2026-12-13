@@ -43,6 +43,7 @@ public class ReservasFragment extends Fragment {
     private List<Reserva> reservas = new ArrayList<>();
     private LiveData<List<Reserva>> reservasSource;
     private String observedUid;
+    private String errorCarga;
 
     @Nullable
     @Override
@@ -71,6 +72,10 @@ public class ReservasFragment extends Fragment {
 
         configurarTabs();
         vincularReservas();
+        reservaRepository.observarError().observe(getViewLifecycleOwner(), error -> {
+            errorCarga = error;
+            if (tabLayout != null) renderReservas(tabLayout.getSelectedTabPosition());
+        });
         com.example.proyecto_iotelito.data.HotelCatalogRepository.observar(requireContext())
                 .observe(getViewLifecycleOwner(), reservaAdapter::setHotels);
 
@@ -201,8 +206,12 @@ public class ReservasFragment extends Fragment {
         if(!pasadas.isEmpty()){
             items.add(ReservaAdapter.Item.encabezado(R.string.seccion_finalizadas_canceladas));agregarReservas(items,pasadas);
         }
-        vacioView.setVisibility(items.isEmpty()?View.VISIBLE:View.GONE);
-        vacioView.setText(filtro==0?R.string.sin_reservas_todas:filtro==1?R.string.sin_reservas_activas:R.string.sin_reservas_historial);
+        vacioView.setVisibility(items.isEmpty() || errorCarga != null ? View.VISIBLE : View.GONE);
+        if (errorCarga != null) {
+            vacioView.setText(errorCarga);
+        } else {
+            vacioView.setText(filtro==0?R.string.sin_reservas_todas:filtro==1?R.string.sin_reservas_activas:R.string.sin_reservas_historial);
+        }
         reservaAdapter.submitList(items);
     }
 

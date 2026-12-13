@@ -95,8 +95,31 @@ public class CobroCheckoutActivity extends AppCompatActivity {
         remote.servicios(lista -> {
             if (isFinishing() || isDestroyed()) return;
             catalogo.clear(); catalogo.addAll(lista);
-            if (catalogo.isEmpty()) binding.tvServiciosAyuda.setText(R.string.hoteladmin_servicios_sin_catalogo);
-            pintarServiciosConsumibles();
+            if (catalogo.isEmpty()) {
+                binding.tvServiciosAyuda.setText(R.string.hoteladmin_servicios_sin_catalogo);
+                pintarServiciosConsumibles();
+                return;
+            }
+            com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this,
+                    () -> com.example.proyecto_iotelito.data.ReservaServiciosRepository.listar(reserva.id),
+                    solicitados -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        boolean precargado = false;
+                        for (com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine line : solicitados) {
+                            for (com.example.proyecto_iotelito.model.hoteladmin.Servicio s : catalogo) {
+                                if (s.id == line.serviceId && cantidades.size() < com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.MAX_SERVICIOS) {
+                                    cantidades.put(s.id, line.quantity);
+                                    precargado = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (precargado) {
+                            binding.tvServiciosAyuda.setText("Servicios solicitados por el huésped ya están marcados y sumados al total (puedes ajustarlos si corresponde).");
+                        }
+                        pintarServiciosConsumibles();
+                        actualizarTotal();
+                    }, this::pintarServiciosConsumibles);
         }, error -> { if (!isFinishing()) binding.tvServiciosAyuda.setText(error); });
     }
 

@@ -33,6 +33,8 @@ public class DetalleReservaActivity extends AppCompatActivity {
     private Hotel hotelMostrado;
     private Reserva reservaMostrada;
     private int solicitudTaxi=-1;
+    private java.util.List<com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine> serviciosSolicitados =
+            java.util.Collections.emptyList();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +108,12 @@ public class DetalleReservaActivity extends AppCompatActivity {
         ((TextView)comprobante).setText(reserva.estado == Reserva.Estado.EN_CHECKOUT ? "Ver estado del checkout" : "Ver comprobante");
         comprobante.setOnClickListener(v -> startActivity(new Intent(this, com.example.proyecto_iotelito.ui.pago.CobroConfirmadoActivity.class)
                 .putExtra(com.example.proyecto_iotelito.ui.pago.CobroConfirmadoActivity.EXTRA_RESERVA_ID, reserva.id)));
+        View btnServicios = findViewById(R.id.btn_solicitar_servicios);
+        boolean puedePedirServicios = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null
+                && (reserva.estado == Reserva.Estado.CONFIRMADA || reserva.estado == Reserva.Estado.ACTIVA);
+        btnServicios.setVisibility(puedePedirServicios ? View.VISIBLE : View.GONE);
+        btnServicios.setOnClickListener(v -> abrirSelectorServicios(reserva, hotel));
+
         findViewById(R.id.btn_chatear).setVisibility(reserva.esActiva() ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_chatear).setOnClickListener(v -> {
             Intent intent = new Intent(this, ChatHotelActivity.class);
@@ -128,7 +136,143 @@ public class DetalleReservaActivity extends AppCompatActivity {
         View checkout = findViewById(R.id.btn_realizar_checkout);
         checkout.setVisibility(View.GONE);
         int id = getIntent().getIntExtra(EXTRA_RESERVA_ID, -1);
-        com.example.proyecto_iotelito.data.ClientDataLoader.reserva(this, id, this::pintarReserva);
+        com.example.proyecto_iotelito.data.ClientDataLoader.reserva(this, id, (reserva, hotel) -> {
+            pintarReserva(reserva, hotel);
+            cargarServiciosSolicitados(reserva);
+        });
+    }
+
+    private void cargarServiciosSolicitados(Reserva reserva) {
+        if (reserva == null || com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null) return;
+        com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this,
+                () -> com.example.proyecto_iotelito.data.ReservaServiciosRepository.listar(reserva.id),
+                lines -> {
+                    serviciosSolicitados = lines;
+                    if (reservaMostrada != null && reservaMostrada.id == reserva.id) {
+                        pintarImportes(reservaMostrada);
+                    }
+                });
+    }
+
+    private void abrirSelectorServicios(Reserva reserva, Hotel hotel) {
+        if (!com.example.proyecto_iotelito.data.ConexionCliente.disponible(this)) {
+            android.widget.Toast.makeText(this, R.string.cliente_sin_conexion, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        View btn = findViewById(R.id.btn_solicitar_servicios);
+        btn.setEnabled(false);
+        com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this,
+                () -> com.example.proyecto_iotelito.data.HotelCatalogRepository.serviciosDisponibles(hotel.id),
+                servicios -> {
+                    btn.setEnabled(true);
+                    if (servicios.isEmpty()) {
+                        android.widget.Toast.makeText(this, "Este hotel no tiene servicios adicionales disponibles.", android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    String[] etiquetas = new String[servicios.size()];
+                    for (int i = 0; i < servicios.size(); i++) {
+                        com.example.proyecto_iotelito.model.hoteladmin.Servicio s = servicios.get(i);
+                        String precio = s.precio <= 0 ? "Gratuito" : String.format(Locale.US, "S/ %,.2f", s.precio)
+                                + (s.unidad == null || s.unidad.trim().isEmpty() ? "" : " / " + s.unidad.trim());
+                        etiquetas[i] = s.nombre + " (" + precio + ")";
+                    }
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                            .setTitle("Elige un servicio adicional")
+                            .setItems(etiquetas, (dialog, which) -> elegirCantidadServicio(reserva, servicios.get(which)))
+                            .setNegativeButton(R.string.btn_cancelar, null)
+                            .show();
+                }, () -> btn.setEnabled(true));
+    }
+
+    private void elegirCantidadServicio(Reserva reserva, com.example.proyecto_iotelito.model.hoteladmin.Servicio servicio) {
+        final int[] cantidad = {1};
+        android.widget.LinearLayout contenedor = new android.widget.LinearLayout(this);
+        contenedor.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        contenedor.setPadding(pad, pad / 2, pad, 0);
+
+        if (servicio.descripcion != null && !servicio.descripcion.trim().isEmpty()) {
+            TextView tvDesc = new TextView(this);
+            tvDesc.setText(servicio.descripcion.trim());
+            tvDesc.setTextColor(ContextCompat.getColor(this, R.color.io_text_secondary));
+            tvDesc.setTextSize(13f);
+            contenedor.addView(tvDesc);
+        }
+
+        TextView tvSubtotal = new TextView(this);
+        tvSubtotal.setPadding(0, pad / 2, 0, pad / 2);
+        tvSubtotal.setTextColor(ContextCompat.getColor(this, R.color.io_teal));
+        tvSubtotal.setTextSize(15f);
+        tvSubtotal.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        android.widget.LinearLayout fila = new android.widget.LinearLayout(this);
+        fila.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        fila.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+        com.google.android.material.button.MaterialButton btnMenos = new com.google.android.material.button.MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnMenos.setText("−");
+        TextView tvCant = new TextView(this);
+        tvCant.setGravity(android.view.Gravity.CENTER);
+        tvCant.setTextSize(16f);
+        tvCant.setTextColor(ContextCompat.getColor(this, R.color.io_text_primary));
+        tvCant.setPadding(pad, 0, pad, 0);
+        com.google.android.material.button.MaterialButton btnMas = new com.google.android.material.button.MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnMas.setText("+");
+
+        Runnable refrescar = () -> {
+            tvCant.setText(String.valueOf(cantidad[0]));
+            btnMenos.setEnabled(cantidad[0] > 1);
+            btnMas.setEnabled(cantidad[0] < 10);
+            double sub = servicio.precio * cantidad[0];
+            tvSubtotal.setText(sub <= 0 ? "Subtotal: Gratuito"
+                    : "Subtotal: " + formatMoney(sub));
+        };
+        refrescar.run();
+        btnMenos.setOnClickListener(v -> { if (cantidad[0] > 1) { cantidad[0]--; refrescar.run(); } });
+        btnMas.setOnClickListener(v -> { if (cantidad[0] < 10) { cantidad[0]++; refrescar.run(); } });
+
+        fila.addView(btnMenos);
+        fila.addView(tvCant);
+        fila.addView(btnMas);
+        contenedor.addView(tvSubtotal);
+        contenedor.addView(fila);
+
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(servicio.nombre)
+                .setView(contenedor)
+                .setNegativeButton(R.string.btn_cancelar, null)
+                .setPositiveButton("Añadir servicio", (d, w) -> confirmarServicioAdicional(reserva, servicio, cantidad[0]))
+                .show();
+    }
+
+    private void confirmarServicioAdicional(Reserva reserva, com.example.proyecto_iotelito.model.hoteladmin.Servicio servicio, int cantidad) {
+        double subtotal = servicio.precio * cantidad;
+        String montoTexto = subtotal <= 0 ? "Gratuito" : formatMoney(subtotal);
+        String mensaje = "¿Confirmas solicitar " + servicio.nombre + " × " + cantidad + " (" + montoTexto + ")?\n\n"
+                + "Este consumo quedará registrado en tu estadía y se incluirá automáticamente en el monto final del checkout.";
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle("Confirmar servicio adicional")
+                .setMessage(mensaje)
+                .setNegativeButton(R.string.btn_cancelar, null)
+                .setPositiveButton("Sí, confirmar", (d, w) -> guardarServicioAdicional(reserva, servicio, cantidad))
+                .show();
+    }
+
+    private void guardarServicioAdicional(Reserva reserva, com.example.proyecto_iotelito.model.hoteladmin.Servicio servicio, int cantidad) {
+        View btn = findViewById(R.id.btn_solicitar_servicios);
+        btn.setEnabled(false);
+        com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this, () -> {
+            com.example.proyecto_iotelito.data.ReservaServiciosRepository.agregar(reserva.id, servicio, cantidad);
+            return com.example.proyecto_iotelito.data.ReservaServiciosRepository.listar(reserva.id);
+        }, lines -> {
+            btn.setEnabled(true);
+            serviciosSolicitados = lines;
+            if (reservaMostrada != null) pintarImportes(reservaMostrada);
+            android.widget.Toast.makeText(this, "Servicio registrado: " + servicio.nombre + " × " + cantidad,
+                    android.widget.Toast.LENGTH_LONG).show();
+        }, () -> btn.setEnabled(true));
     }
 
     private void actualizarTaxi(){
@@ -141,14 +285,34 @@ public class DetalleReservaActivity extends AppCompatActivity {
         bindRow(R.id.row_alojamiento_detalle,R.string.label_alojamiento_reserva,formatMoney(reserva.precioTotal));
         View extras=findViewById(R.id.row_adicionales_detalle);
         TextView note=findViewById(R.id.tv_motivo_adicional_detalle);
-        extras.setVisibility(receipt!=null||finalized||reserva.estado==Reserva.Estado.EN_CHECKOUT?View.VISIBLE:View.GONE);
-        bindRow(R.id.row_adicionales_detalle,R.string.label_adicionales_reserva,
-                receipt!=null?formatMoney(receipt.adicionales()):"Por confirmar");
-        ((TextView)findViewById(R.id.tv_label_monto_total)).setText(receipt!=null?"Total cobrado (simulado)":finalized?"Total del cobro":"Total de alojamiento");
-        ((TextView)findViewById(R.id.tv_monto_total)).setText(finalized&&receipt==null?"Por consultar":formatMoney(reserva.importeMostrado()));
-        note.setVisibility(finalized||receipt!=null?View.VISIBLE:View.GONE);
-        note.setText(receipt==null?"No se pudo confirmar el comprobante. Vuelve a consultar con conexión."
-                :receipt.detalleAdicionales());
+        double solicitadosTotal = com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.servicesTotal(serviciosSolicitados);
+        boolean tieneSolicitados = !serviciosSolicitados.isEmpty();
+        extras.setVisibility(receipt!=null||finalized||reserva.estado==Reserva.Estado.EN_CHECKOUT||tieneSolicitados?View.VISIBLE:View.GONE);
+        if (receipt != null) {
+            bindRow(R.id.row_adicionales_detalle, R.string.label_adicionales_reserva, formatMoney(receipt.adicionales()));
+            ((TextView)findViewById(R.id.tv_label_monto_total)).setText("Total cobrado (simulado)");
+            ((TextView)findViewById(R.id.tv_monto_total)).setText(formatMoney(reserva.importeMostrado()));
+            note.setVisibility(View.VISIBLE);
+            note.setText(receipt.detalleAdicionales());
+        } else if (finalized) {
+            bindRow(R.id.row_adicionales_detalle, R.string.label_adicionales_reserva, "Por confirmar");
+            ((TextView)findViewById(R.id.tv_label_monto_total)).setText("Total del cobro");
+            ((TextView)findViewById(R.id.tv_monto_total)).setText("Por consultar");
+            note.setVisibility(View.VISIBLE);
+            note.setText("No se pudo confirmar el comprobante. Vuelve a consultar con conexión.");
+        } else if (tieneSolicitados) {
+            bindRow(R.id.row_adicionales_detalle, R.string.label_adicionales_reserva, formatMoney(solicitadosTotal));
+            ((TextView)findViewById(R.id.tv_label_monto_total)).setText("Total estimado (con servicios)");
+            ((TextView)findViewById(R.id.tv_monto_total)).setText(formatMoney(reserva.precioTotal + solicitadosTotal));
+            note.setVisibility(View.VISIBLE);
+            note.setText("Servicios solicitados en tu estadía:\n"
+                    + com.example.proyecto_iotelito.data.ReservaServiciosRepository.resumenTexto(serviciosSolicitados));
+        } else {
+            bindRow(R.id.row_adicionales_detalle, R.string.label_adicionales_reserva, "Por confirmar");
+            ((TextView)findViewById(R.id.tv_label_monto_total)).setText("Total de alojamiento");
+            ((TextView)findViewById(R.id.tv_monto_total)).setText(formatMoney(reserva.importeMostrado()));
+            note.setVisibility(View.GONE);
+        }
     }
 
     private String mensajeEstado(Reserva reserva) {

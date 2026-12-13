@@ -52,15 +52,35 @@ public class DetalleHotelActivity extends AppCompatActivity {
         BookingSelection bookingSelection = desdeBusqueda ? BookingSelection.from(getIntent()) : null;
 
         findViewById(R.id.iv_back).setOnClickListener(v -> finish());
-        findViewById(R.id.iv_favorito).setOnClickListener(v ->
-                Toast.makeText(this, R.string.cd_favorito, Toast.LENGTH_SHORT).show());
+        ImageView ivFavorito = findViewById(R.id.iv_favorito);
+        pintarFavorito(ivFavorito, com.example.proyecto_iotelito.data.FavoritosHoteles.esFavorito(this, hotel.id));
+        ivFavorito.setOnClickListener(v -> {
+            boolean ahoraFavorito = com.example.proyecto_iotelito.data.FavoritosHoteles.alternar(this, hotel.id);
+            pintarFavorito(ivFavorito, ahoraFavorito);
+            Toast.makeText(this,
+                    ahoraFavorito ? "Agregado a favoritos" : "Quitado de favoritos",
+                    Toast.LENGTH_SHORT).show();
+        });
 
         ((TextView) findViewById(R.id.tv_title)).setText(hotel.name);
         ((TextView) findViewById(R.id.tv_nombre)).setText(hotel.name);
-        ((TextView) findViewById(R.id.tv_rating)).setText(String.format(Locale.getDefault(), "%.1f", hotel.rating));
-        ((TextView) findViewById(R.id.tv_opiniones)).setText(getString(R.string.opiniones, hotel.reviews));
+        TextView tvRating = findViewById(R.id.tv_rating);
+        TextView tvOpiniones = findViewById(R.id.tv_opiniones);
+        if (hotel.reviews > 0) {
+            tvRating.setText(String.format(Locale.getDefault(), "%.1f", hotel.rating));
+            tvOpiniones.setText(getString(R.string.opiniones, hotel.reviews));
+            tvOpiniones.setVisibility(View.VISIBLE);
+        } else {
+            tvRating.setText("Sin calificaciones aún");
+            tvOpiniones.setVisibility(View.GONE);
+        }
         ((TextView) findViewById(R.id.tv_direccion)).setText(hotel.address);
-        String contact = hotel.description;
+        String desc = hotel.description == null ? "" : hotel.description.trim();
+        if (desc.isEmpty()) {
+            desc = "Alojamiento en " + (hotel.city == null || hotel.city.trim().isEmpty() ? "tu destino" : hotel.city.trim())
+                    + " disponible para reservas en línea.";
+        }
+        String contact = desc;
         if (!hotel.contactPhone.isEmpty()) contact += "\n\nTeléfono: " + hotel.contactPhone;
         if (!hotel.contactEmail.isEmpty()) contact += "\nCorreo: " + hotel.contactEmail;
         ((TextView) findViewById(R.id.tv_descripcion)).setText(contact);
@@ -101,11 +121,33 @@ public class DetalleHotelActivity extends AppCompatActivity {
         }
     }
 
+    private void pintarFavorito(ImageView icon, boolean favorito) {
+        icon.setImageResource(favorito ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+        int color = favorito
+                ? android.graphics.Color.parseColor("#E53935")
+                : ContextCompat.getColor(this, R.color.io_text_secondary);
+        icon.setImageTintList(ColorStateList.valueOf(color));
+    }
+
     private void poblarServicios(Hotel hotel) {
         ChipGroup chipGroup = findViewById(R.id.services_grid);
+        View titulo = findViewById(R.id.tv_titulo_servicios);
         chipGroup.removeAllViews();
-        for (int i = 0; i < hotel.services.length; i++) {
-            chipGroup.addView(createServiceChip(hotel.services[i], SERVICE_ICONS[i % SERVICE_ICONS.length]));
+        java.util.List<String> visibles = new java.util.ArrayList<>();
+        if (hotel.services != null) {
+            for (String item : hotel.services) {
+                if (item == null || item.trim().isEmpty()) continue;
+                // Evita contradecir servicios de pago (como Desayuno Buffet) en hoteles remotos importados.
+                if (hotel.remote && item.toLowerCase(Locale.ROOT).contains("desayuno")) continue;
+                visibles.add(item);
+            }
+        }
+        boolean tieneServicios = !visibles.isEmpty();
+        if (titulo != null) titulo.setVisibility(tieneServicios ? View.VISIBLE : View.GONE);
+        chipGroup.setVisibility(tieneServicios ? View.VISIBLE : View.GONE);
+        if (!tieneServicios) return;
+        for (int i = 0; i < visibles.size(); i++) {
+            chipGroup.addView(createServiceChip(visibles.get(i), SERVICE_ICONS[i % SERVICE_ICONS.length]));
         }
     }
 
@@ -114,10 +156,26 @@ public class DetalleHotelActivity extends AppCompatActivity {
         LinearLayout rows = findViewById(R.id.additional_services_rows);
         ClientLocalTasks.run(this, this, () -> HotelCatalogRepository.serviciosDisponibles(hotelId), services -> {
             if (services.isEmpty()) return;
+            View tituloLegado = findViewById(R.id.tv_titulo_servicios);
+            View chipsLegados = findViewById(R.id.services_grid);
+            if (tituloLegado != null) tituloLegado.setVisibility(View.GONE);
+            if (chipsLegados != null) chipsLegados.setVisibility(View.GONE);
+            rows.removeAllViews();
             LayoutInflater inflater = LayoutInflater.from(this);
             for (Servicio service : services) {
                 View row = inflater.inflate(R.layout.item_cliente_servicio_hotel, rows, false);
                 ((TextView) row.findViewById(R.id.tv_servicio_catalogo_nombre)).setText(service.nombre);
+                String precioTexto = service.precio <= 0
+                        ? getString(R.string.servicio_gratuito)
+                        : String.format(Locale.US, "S/ %,.2f", service.precio)
+                                + (service.unidad == null || service.unidad.trim().isEmpty()
+                                        ? "" : " / " + service.unidad.trim());
+                ((TextView) row.findViewById(R.id.tv_servicio_catalogo_precio)).setText(precioTexto);
+                TextView tvDesc = row.findViewById(R.id.tv_servicio_catalogo_descripcion);
+                if (service.descripcion != null && !service.descripcion.trim().isEmpty()) {
+                    tvDesc.setText(service.descripcion.trim());
+                    tvDesc.setVisibility(View.VISIBLE);
+                }
                 if (service.fotoUrl != null) {
                     ImageView photo = row.findViewById(R.id.iv_servicio_catalogo_foto);
                     photo.setVisibility(View.VISIBLE);
@@ -152,14 +210,26 @@ public class DetalleHotelActivity extends AppCompatActivity {
      */
     private void poblarAtracciones(Hotel hotel) {
         LinearLayout container = findViewById(R.id.attractions_row);
+        View vacio = findViewById(R.id.tv_sin_atracciones);
         container.removeAllViews();
+        if (hotel.attractions == null || hotel.attractions.length == 0) {
+            if (vacio != null) vacio.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (vacio != null) vacio.setVisibility(View.GONE);
         LayoutInflater inflater = LayoutInflater.from(this);
         for (int i = 0; i < hotel.attractions.length; i++) {
             Attraction attraction = hotel.attractions[i];
             View card = inflater.inflate(R.layout.item_atraccion_card, container, false);
             ((ImageView) card.findViewById(R.id.iv_foto_atraccion))
                     .setImageResource(HotelMedia.galleryImage(hotel.id, i + 1));
-            ((TextView) card.findViewById(R.id.tv_distancia_atraccion)).setText(attraction.distance);
+            TextView tvDist = card.findViewById(R.id.tv_distancia_atraccion);
+            if (attraction.distance == null || attraction.distance.trim().isEmpty()) {
+                tvDist.setVisibility(View.GONE);
+            } else {
+                tvDist.setText(attraction.distance);
+                tvDist.setVisibility(View.VISIBLE);
+            }
             ((TextView) card.findViewById(R.id.tv_nombre_atraccion)).setText(attraction.name);
             container.addView(card);
         }
