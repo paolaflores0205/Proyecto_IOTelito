@@ -150,6 +150,7 @@
 
 
         <header class="admin-header">
+            <th:block th:replace="~{fragments/menu-movil :: controles}"></th:block>
 
 
             <div class="breadcrumb">
@@ -188,7 +189,7 @@
                    aria-label="Ver perfil del usuario">
 
                     <div class="avatar"
-                         th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">
+                         th:text="${usuarioActual.iniciales}">
                         SA
                     </div>
 
@@ -435,6 +436,7 @@
 </div>
 
 
+<script th:src="@{/js/admin-menu.js}"></script>
 </body>
 
 </html>

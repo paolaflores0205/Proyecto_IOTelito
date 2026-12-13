@@ -26,8 +26,32 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class RegistroTaxistaTest {
 
+    // These tests isolate registration data; real attachment validation is covered by RegistroAdjuntosTest.
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.iotelito.taxiweb.service.DocumentosTaxistaService documentos;
+
     @Autowired
     private TaxistaService taxistaService;
+
+    @Autowired
+    private com.iotelito.taxiweb.repository.TaxistaRepository taxistas;
+
+    @Test
+    void rechazaDocumentoLicenciaYPlacaDeTaxistaActivo() {
+        var activo = taxistas.findAll().stream().filter(t -> t.getUsuario().getActivo()
+                && t.getEstadoSolicitud() == EstadoSolicitudTaxista.APROBADO).findFirst().orElseThrow();
+        var documento = formulario(activo.getTipoDocumento(), activo.getNumeroDocumento());
+        assertThat(assertThrows(RuntimeException.class, () -> taxistaService.registrarTaxista(documento)).getMessage())
+                .contains("documento");
+        var licencia = formulario(TipoDocumento.PASAPORTE, "PRUEBA998");
+        licencia.setNumeroLicencia(activo.getNumeroLicencia());
+        assertThat(assertThrows(RuntimeException.class, () -> taxistaService.registrarTaxista(licencia)).getMessage())
+                .contains("licencia");
+        var placa = formulario(TipoDocumento.PASAPORTE, "PRUEBA998");
+        placa.setPlacaVehiculo(activo.getPlacaVehiculo().replace("-", "").toLowerCase());
+        assertThat(assertThrows(RuntimeException.class, () -> taxistaService.registrarTaxista(placa)).getMessage())
+                .contains("placa");
+    }
 
     @Autowired
     private MockMvc mvc;

@@ -66,6 +66,32 @@ class RegistroAdjuntosTest {
     @MockitoSpyBean private AlmacenArchivosTaxistaS3 almacenamiento;
 
     @Test
+    void sinDocumentosNoRegistraNiSubeArchivos() throws Exception {
+        mvc.perform(solicitud("104"))
+                .andExpect(view().name("registro-taxista"))
+                .andExpect(model().attribute("errores", org.hamcrest.Matchers.hasKey("dniFile")));
+        assertThat(usuarios.existsByCorreo("adjuntos104@example.test")).isFalse();
+        verify(almacenamiento, never()).guardar(anyString(), any(), anyString());
+    }
+
+    @Test
+    void cadaDocumentoEsObligatorioInclusoSiSeEvitaElNavegador() throws Exception {
+        String[] campos = {"dniFile", "licenciaFile", "soatFile", "tarjetaPropiedadFile"};
+        for (int i = 0; i < campos.length; i++) {
+            String codigo = "20" + i;
+            var request = solicitud(codigo);
+            for (String campo : campos) {
+                if (!campo.equals(campos[i])) request.file(archivo(campo, false));
+            }
+            mvc.perform(request)
+                    .andExpect(view().name("registro-taxista"))
+                    .andExpect(model().attribute("errores", org.hamcrest.Matchers.hasKey(campos[i])));
+            assertThat(usuarios.existsByCorreo("adjuntos" + codigo + "@example.test")).isFalse();
+        }
+        verify(almacenamiento, never()).guardar(anyString(), any(), anyString());
+    }
+
+    @Test
     void registraLosSeisAdjuntosYElSuperadminPuedeAbrirlos() throws Exception {
         boolean usaS3Real = almacenamiento.habilitado();
         if (!usaS3Real) {
@@ -156,6 +182,10 @@ class RegistroAdjuntosTest {
         long documentosAntes = documentos.count();
 
         mvc.perform(solicitud("103")
+                        .file(archivo("dniFile", false))
+                        .file(archivo("licenciaFile", false))
+                        .file(archivo("soatFile", false))
+                        .file(archivo("tarjetaPropiedadFile", false))
                         .file(archivo("fotoConductorFile", true))
                         .file(archivo("fotoVehiculoFile", true)))
                 .andExpect(view().name("registro-taxista"))

@@ -1,5 +1,6 @@
 HELP.md
 target/
+output/**/*.png
 *.log
 *.err
 *.err.log

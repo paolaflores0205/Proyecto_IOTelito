@@ -56,6 +56,14 @@ public interface TaxistaRepository
 
     Page<Taxista> findByDisponible(Boolean disponible, Pageable pageable);
 
+    Page<Taxista> findByEstadoSolicitudAndUsuarioActivoTrueAndDisponible(
+            EstadoSolicitudTaxista estado, Boolean disponible, Pageable pageable);
+
+    List<Taxista> findByEstadoSolicitudAndUsuarioActivoTrueAndDisponibleOrderByFechaSolicitudDesc(
+            EstadoSolicitudTaxista estado, Boolean disponible);
+
+    long countByEstadoSolicitudAndUsuarioActivoTrueAndDisponible(EstadoSolicitudTaxista estado, Boolean disponible);
+
     @Query("""
             select t
             from Taxista t

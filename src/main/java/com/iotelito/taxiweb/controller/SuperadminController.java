@@ -37,6 +37,9 @@ public class SuperadminController {
     private final UsuarioRepository usuarioRepository;
     private final DocumentosTaxistaService documentos;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.iotelito.taxiweb.service.ReportesTaxistasService reportes;
+
     public SuperadminController(
             TaxistaService taxistaService,
             UsuarioRepository usuarioRepository,
@@ -217,7 +220,12 @@ public class SuperadminController {
             Principal principal,
             RedirectAttributes redirectAttributes
     ) {
-        taxistaService.cambiarDisponibilidad(id, disponible, principal.getName());
+        try {
+            taxistaService.cambiarDisponibilidad(id, disponible, principal.getName());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/superadmin/taxistas/" + id;
+        }
         redirectAttributes.addFlashAttribute("mensaje", "Disponibilidad actualizada");
 
         return "redirect:/superadmin/taxistas/flota";
@@ -246,9 +254,9 @@ public class SuperadminController {
     @GetMapping("/reportes")
     public String reportes(Model model) {
         cargarResumen(model);
-        model.addAttribute("totalServicios", taxistaService.totalServicios());
-        model.addAttribute("promedioCalificacion", taxistaService.promedioCalificacion());
-        model.addAttribute("mejoresTaxistas", taxistaService.mejoresTaxistas());
+        var reporte = reportes.consultar(java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")));
+        model.addAttribute("reporte", reporte);
+        model.addAttribute("pendientes", reporte.pendientes());
 
         return "web-reportes-taxistas";
     }
@@ -259,6 +267,8 @@ public class SuperadminController {
         csv.append("id,nombres,apellidos,tipo_documento,numero_documento,placa,estado,disponible,calificacion,servicios\n");
 
         for (Taxista taxista : taxistaService.listarTaxistas(null, null)) {
+            if (taxista.getUsuario().getCorreo().toLowerCase(java.util.Locale.ROOT).endsWith(".demo@iotelito.com")) continue;
+            var rendimiento = reportes.rendimiento(taxista.getId());
             csv.append(taxista.getId()).append(",");
             csv.append(escaparCsv(taxista.getUsuario().getNombres())).append(",");
             csv.append(escaparCsv(taxista.getUsuario().getApellidos())).append(",");
@@ -267,8 +277,8 @@ public class SuperadminController {
             csv.append(escaparCsv(taxista.getPlacaVehiculo())).append(",");
             csv.append(taxista.getEstadoSolicitud()).append(",");
             csv.append(taxista.getDisponible()).append(",");
-            csv.append(taxista.getCalificacion()).append(",");
-            csv.append(taxista.getCantidadServicios()).append("\n");
+            csv.append(rendimiento.calificacion() == null ? "" : rendimiento.calificacion()).append(",");
+            csv.append(rendimiento.servicios()).append("\n");
         }
 
         byte[] contenido = csv.toString().getBytes(StandardCharsets.UTF_8);

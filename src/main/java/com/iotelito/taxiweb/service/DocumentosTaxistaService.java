@@ -56,6 +56,16 @@ public class DocumentosTaxistaService {
             };
             if (archivo == null || (archivo.isEmpty()
                     && (archivo.getOriginalFilename() == null || archivo.getOriginalFilename().isBlank()))) {
+                if (!esFoto(tipo)) {
+                    String campo = switch (tipo) {
+                        case DOCUMENTO_IDENTIDAD -> "dniFile";
+                        case LICENCIA -> "licenciaFile";
+                        case SOAT -> "soatFile";
+                        case TARJETA_PROPIEDAD -> "tarjetaPropiedadFile";
+                        default -> throw new IllegalStateException("Tipo de documento inesperado");
+                    };
+                    throw new CampoInvalidoException(campo, "Adjunta este archivo: " + tipo.getEtiqueta() + ".");
+                }
                 continue;
             }
 

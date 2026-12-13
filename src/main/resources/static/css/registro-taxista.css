@@ -653,7 +653,7 @@ body {
 }
 
 
-.material-checkbox input:checked + .checkmark {
+.material-checkbox input:checked ~ .checkmark {
     background: var(--primary);
 
     border-color: var(--primary);
@@ -662,7 +662,7 @@ body {
 
 .material-checkbox
 input:checked
-+ .checkmark
+~ .checkmark
 .material-symbols-rounded {
 
     opacity: 1;
@@ -868,7 +868,7 @@ body {
 
 .step-completed .step-circle,
 .step-line.active,
-.material-checkbox input:checked + .checkmark,
+.material-checkbox input:checked ~ .checkmark,
 .material-button {
     background: var(--md-primary);
     border-color: var(--md-primary);
@@ -988,7 +988,7 @@ body {
 
 .step-completed .step-circle,
 .step-line.active,
-.material-checkbox input:checked + .checkmark,
+.material-checkbox input:checked ~ .checkmark,
 .material-button {
     background: var(--figma-primary);
     border-color: var(--figma-primary);

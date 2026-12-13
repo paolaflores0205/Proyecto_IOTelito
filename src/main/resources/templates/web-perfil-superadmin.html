@@ -33,6 +33,7 @@
 
     <main class="admin-main">
         <header class="admin-header">
+            <th:block th:replace="~{fragments/menu-movil :: controles}"></th:block>
             <div class="breadcrumb">
                 <strong>Panel de Control</strong>
                 <span class="slash">/</span>
@@ -45,7 +46,7 @@
                 </a>
 
                 <a th:href="@{/superadmin/perfil}" class="user-block profile-trigger" aria-label="Ver perfil del usuario">
-                    <div class="avatar" th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">SA</div>
+                    <div class="avatar" th:text="${usuarioActual.iniciales}">SA</div>
                     <span th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Super Administrador</span>
                 </a>
             </div>
@@ -59,7 +60,7 @@
 
             <section class="profile-page-grid">
                 <article class="card profile-summary-card">
-                    <div class="profile-avatar large" th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">SA</div>
+                    <div class="profile-avatar large" th:text="${usuarioActual.iniciales}">SA</div>
                     <h2 th:text="${usuarioActual.nombres + ' ' + usuarioActual.apellidos}">Super Administrador</h2>
                     <p>Superadministrador general de IoTelito</p>
                     <span class="chip chip-success">Cuenta activa</span>
@@ -80,5 +81,6 @@
         </div>
     </main>
 </div>
+<script th:src="@{/js/admin-menu.js}"></script>
 </body>
 </html>

@@ -150,6 +150,7 @@
 
 
         <header class="admin-header">
+            <th:block th:replace="~{fragments/menu-movil :: controles}"></th:block>
 
 
             <div class="breadcrumb">
@@ -188,7 +189,7 @@
                    aria-label="Ver perfil del usuario">
 
                     <div class="avatar"
-                         th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">
+                         th:text="${usuarioActual.iniciales}">
                         SA
                     </div>
 
@@ -328,7 +329,13 @@
                     ">
 
 
-                        <form th:action="@{/superadmin/taxistas/{id}/aprobar(id=${taxista.id})}"
+                        <span th:if="${taxista.estadoSolicitud.name() != 'PENDIENTE'}"
+                              class="chip"
+                              th:classappend="${taxista.estadoSolicitud.name() == 'APROBADO'} ? ' chip-success' : ' chip-danger'"
+                              th:text="${'Estado de solicitud: ' + taxista.estadoSolicitud}">Estado de solicitud</span>
+
+                        <form th:if="${taxista.estadoSolicitud.name() == 'PENDIENTE'}"
+                              th:action="@{/superadmin/taxistas/{id}/aprobar(id=${taxista.id})}"
                               method="post">
 
                             <button type="submit"
@@ -342,7 +349,8 @@
                         </form>
 
 
-                        <form th:action="@{/superadmin/taxistas/{id}/rechazar(id=${taxista.id})}"
+                        <form th:if="${taxista.estadoSolicitud.name() == 'PENDIENTE'}"
+                              th:action="@{/superadmin/taxistas/{id}/rechazar(id=${taxista.id})}"
                               method="post">
 
                             <button type="submit"
@@ -356,7 +364,8 @@
                         </form>
 
 
-                        <form th:action="@{/superadmin/taxistas/{id}/disponibilidad(id=${taxista.id})}"
+                        <form th:if="${taxista.estadoSolicitud.name() == 'APROBADO'}"
+                              th:action="@{/superadmin/taxistas/{id}/disponibilidad(id=${taxista.id})}"
                               method="post">
 
                             <input type="hidden"
@@ -594,6 +603,7 @@
 </div>
 
 
+<script th:src="@{/js/admin-menu.js}"></script>
 </body>
 
 </html>

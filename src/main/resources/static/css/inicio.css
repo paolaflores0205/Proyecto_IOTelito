@@ -284,6 +284,11 @@ body {
 }
 
 
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
 .password-wrapper {
     position: relative;
 }

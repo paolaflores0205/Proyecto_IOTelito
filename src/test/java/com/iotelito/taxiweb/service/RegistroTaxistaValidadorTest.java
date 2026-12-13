@@ -13,6 +13,31 @@ class RegistroTaxistaValidadorTest {
 
     private static final LocalDate HOY = LocalDate.of(2026, 11, 23);
 
+    @Test
+    void placaSinGuionSeNormalizaSinAceptarFormatosInvalidos() {
+        TaxistaRegistroForm form = valido();
+        form.setPlacaVehiculo("abc123");
+        assertThat(errores(form)).doesNotContainKey("placaVehiculo");
+        assertThat(RegistroTaxistaValidador.normalizarPlaca("abc123")).isEqualTo("ABC-123");
+        assertThat(RegistroTaxistaValidador.normalizarPlaca(" ABC-123 ")).isEqualTo("ABC-123");
+        form.setPlacaVehiculo("ABC12X");
+        assertThat(errores(form)).containsKey("placaVehiculo");
+    }
+
+    @Test
+    void domicilioRechazaBasuraSinExcluirDireccionesSinNumero() {
+        TaxistaRegistroForm form = valido();
+        for (String direccion : new String[]{"adsjslsld", "123456789", "!!!!!!!!!!", "aaaa aaaaa", "Av. <script>"}) {
+            form.setDomicilio(direccion);
+            assertThat(errores(form)).as(direccion).containsKey("domicilio");
+        }
+        for (String direccion : new String[]{"Av. Larco 123", "Comunidad Santa Rosa S/N",
+                "Mz. A Lt. 5", "Jr. Los Olivos #123", "Santa Rosa, sector norte"}) {
+            form.setDomicilio(direccion);
+            assertThat(errores(form)).as(direccion).doesNotContainKey("domicilio");
+        }
+    }
+
     static TaxistaRegistroForm valido() {
         TaxistaRegistroForm f = new TaxistaRegistroForm();
         f.setNombres("José Luis");
@@ -73,6 +98,12 @@ class RegistroTaxistaValidadorTest {
         TaxistaRegistroForm f = valido();
         f.setFechaVencimientoLicencia(HOY.minusDays(1));
         assertThat(errores(f)).containsKey("fechaVencimientoLicencia");
+        f.setFechaVencimientoLicencia(LocalDate.of(5000, 1, 1));
+        assertThat(errores(f)).containsKey("fechaVencimientoLicencia");
+        f.setFechaVencimientoLicencia(HOY.plusYears(15));
+        assertThat(errores(f)).doesNotContainKey("fechaVencimientoLicencia");
+        f.setFechaVencimientoLicencia(HOY.plusYears(15).plusDays(1));
+        assertThat(errores(f)).containsKey("fechaVencimientoLicencia");
         f.setFechaVencimientoLicencia(null);
         assertThat(errores(f)).containsKey("fechaVencimientoLicencia");
     }
@@ -81,7 +112,7 @@ class RegistroTaxistaValidadorTest {
     void telefonoPlacaLicenciaYCategoria() {
         TaxistaRegistroForm f = valido();
         f.setTelefono("12345678");
-        f.setPlacaVehiculo("ABC123");
+        f.setPlacaVehiculo("ABC12X");
         f.setNumeroLicencia("12345678");
         f.setCategoriaLicencia("B");
         assertThat(errores(f)).containsKeys("telefono", "placaVehiculo", "numeroLicencia", "categoriaLicencia");

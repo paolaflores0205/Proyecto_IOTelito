@@ -24,9 +24,10 @@ public class SuperadminDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String correo) {
         String normalizado = correo == null ? "" : correo.trim().toLowerCase(Locale.ROOT);
         return usuarioRepository.findByCorreo(normalizado)
-                .filter(usuario -> usuario.getRol() == Rol.SUPERADMIN && usuario.getPasswordHash() != null)
+                .filter(usuario -> usuario.getRol() == Rol.SUPERADMIN
+                        && (usuario.getPasswordHash() != null || usuario.getFirebaseUid() != null))
                 .map(usuario -> User.withUsername(usuario.getCorreo())
-                        .password(usuario.getPasswordHash())
+                        .password(usuario.getPasswordHash() == null ? "" : usuario.getPasswordHash())
                         .roles(Rol.SUPERADMIN.name())
                         .disabled(!Boolean.TRUE.equals(usuario.getActivo()))
                         .build())

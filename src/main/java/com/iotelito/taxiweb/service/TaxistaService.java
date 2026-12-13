@@ -54,7 +54,7 @@ public class TaxistaService {
         TipoDocumento tipo = form.getTipoDocumento();
         String numero = recortar(form.getNumeroDocumento());
         String correo = recortar(form.getCorreo()).toLowerCase(Locale.ROOT);
-        String placa = recortar(form.getPlacaVehiculo()).toUpperCase(Locale.ROOT);
+        String placa = RegistroTaxistaValidador.normalizarPlaca(form.getPlacaVehiculo());
         String licencia = recortar(form.getNumeroLicencia()).toUpperCase(Locale.ROOT);
 
         // Reglas de formato campo por campo; el controlador las muestra debajo de cada campo.
@@ -174,22 +174,16 @@ public class TaxistaService {
     }
 
     public List<Taxista> listarPorDisponibilidad(Boolean disponible) {
-        if (disponible == null) {
-            return taxistaRepository.findAllByOrderByFechaSolicitudDesc();
-        }
-
-        return taxistaRepository.findByDisponibleOrderByFechaSolicitudDesc(disponible);
+        return taxistaRepository.findByEstadoSolicitudAndUsuarioActivoTrueAndDisponibleOrderByFechaSolicitudDesc(
+                EstadoSolicitudTaxista.APROBADO, disponible == null || disponible);
     }
 
     public Page<Taxista> listarPorDisponibilidadPaginado(
             Boolean disponible,
             Pageable pageable
     ) {
-        if (disponible == null) {
-            return taxistaRepository.findAll(pageable);
-        }
-
-        return taxistaRepository.findByDisponible(disponible, pageable);
+        return taxistaRepository.findByEstadoSolicitudAndUsuarioActivoTrueAndDisponible(
+                EstadoSolicitudTaxista.APROBADO, disponible == null || disponible, pageable);
     }
 
     public List<Taxista> listarPendientesRecientes() {
@@ -256,6 +250,10 @@ public class TaxistaService {
     public Taxista cambiarDisponibilidad(Long id, boolean disponible, String actorCorreo) {
         Taxista taxista = obtenerTaxista(id);
 
+        if (taxista.getEstadoSolicitud() != EstadoSolicitudTaxista.APROBADO) {
+            throw new IllegalArgumentException("Solo se puede cambiar la disponibilidad de un taxista aprobado.");
+        }
+
         taxista.setDisponible(disponible);
         registrar(actorCorreo, disponible ? "HABILITAR_DISPONIBILIDAD" : "QUITAR_DISPONIBILIDAD", descripcion(taxista));
 
@@ -279,11 +277,11 @@ public class TaxistaService {
     }
 
     public long contarActivos() {
-        return taxistaRepository.countByUsuarioActivoTrue();
+        return taxistaRepository.countByEstadoSolicitudAndUsuarioActivoTrueAndDisponible(EstadoSolicitudTaxista.APROBADO, true);
     }
 
     public long contarInactivos() {
-        return taxistaRepository.countByUsuarioActivoFalse();
+        return taxistaRepository.countByEstadoSolicitudAndUsuarioActivoTrueAndDisponible(EstadoSolicitudTaxista.APROBADO, false);
     }
 
     public double promedioCalificacion() {

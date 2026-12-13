@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="contenido">
+    <p class="text-muted">Datos registrados, sin cuentas ni viajes de demostración.</p>
+    <div class="stats-grid">
+        <section class="card stat-card"><div class="stat-head">Servicios aceptados</div><div class="stat-number" th:text="${reporte.servicios}">0</div></section>
+        <section class="card stat-card"><div class="stat-head">Servicios finalizados</div><div class="stat-number" th:text="${reporte.finalizados}">0</div></section>
+        <section class="card stat-card"><div class="stat-head">Taxistas activos</div><div class="stat-number" th:text="${reporte.activos}">0</div></section>
+        <section class="card stat-card"><div class="stat-head">Calificación promedio</div><div class="stat-number" th:text="${reporte.calificacion == null ? 'Sin valoraciones' : #numbers.formatDecimal(reporte.calificacion,1,1) + ' / 5'}">Sin valoraciones</div><p th:text="${reporte.valoraciones + ' valoraciones'}"></p></section>
+    </div>
+    <div class="real-reports-grid">
+        <section class="card"><h2 class="section-title">Servicios por día</h2><p>Últimos 14 días · hora de Lima</p>
+            <div class="real-bars" role="img" aria-label="Servicios aceptados durante los últimos 14 días">
+                <div class="real-bar-column" th:each="dia : ${reporte.dias}">
+                    <strong th:text="${dia.cantidad}">0</strong>
+                    <div class="real-bar-track"><div class="real-bar" th:style="${'height:' + dia.altura + '%;--bar-percent:' + dia.altura + '%'}"></div></div>
+                    <span th:text="${#temporals.format(dia.fecha,'dd/MM')}"></span>
+                </div>
+            </div>
+        </section>
+        <section class="card"><h2 class="section-title">Estado de taxistas</h2>
+            <div class="real-report-row" th:each="estado : ${reporte.estados}">
+                <span th:text="${estado.nombre}"></span>
+                <strong th:text="${estado.cantidad + ' (' + estado.porcentaje + '%)'}"></strong>
+            </div>
+            <p th:if="${reporte.activos + reporte.inactivos + reporte.pendientes + reporte.rechazados == 0}">Sin taxistas registrados.</p>
+        </section>
+        <section class="card"><h2 class="section-title">Servicios por tipo</h2>
+            <div class="real-report-row"><span>Hotel a aeropuerto</span><strong th:text="${reporte.servicios}"></strong></div>
+            <h3 class="section-title">Destinos</h3>
+            <div th:each="destino : ${reporte.destinos}">
+                <div class="real-report-row"><span th:text="${destino.nombre}"></span><strong th:text="${destino.cantidad}"></strong></div>
+                <progress max="100" th:value="${destino.porcentaje}"></progress>
+            </div>
+            <p th:if="${#lists.isEmpty(reporte.destinos)}">Sin servicios registrados.</p>
+        </section>
+    </div>
+</div>
+</body></html>

@@ -69,8 +69,13 @@ public final class RegistroTaxistaValidador {
             errores.put("correo", "Ingresa un correo válido, por ejemplo nombre@gmail.com.");
         }
         String domicilio = texto(form.getDomicilio());
-        if (domicilio.length() < 8 || domicilio.length() > 255) {
-            errores.put("domicilio", "El domicilio debe tener entre 8 y 255 caracteres.");
+        if (domicilio.length() < 8 || domicilio.length() > 255
+                || !domicilio.matches("[\\p{L}\\p{M}0-9 .,'\"#()/\\-\\u00ba\\u00b0]+")
+                || !domicilio.matches(".*\\p{L}.*")
+                || domicilio.split("\\s+").length < 2
+                || Pattern.compile("(.)\\1{3,}", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
+                        .matcher(domicilio).find()) {
+            errores.put("domicilio", "Ingresa un domicilio de 8 a 255 caracteres con via o localidad y numero, S/N o referencia.");
         }
 
         if (!LICENCIA.matcher(texto(form.getNumeroLicencia()).toUpperCase(Locale.ROOT)).matches()) {
@@ -96,7 +101,7 @@ public final class RegistroTaxistaValidador {
         if (anio == null || anio < ANIO_VEHICULO_MINIMO || anio > maximo) {
             errores.put("anioVehiculo", "Ingresa un año entre " + ANIO_VEHICULO_MINIMO + " y " + maximo + ".");
         }
-        if (!PLACA.matcher(texto(form.getPlacaVehiculo()).toUpperCase(Locale.ROOT)).matches()) {
+        if (!PLACA.matcher(normalizarPlaca(form.getPlacaVehiculo())).matches()) {
             errores.put("placaVehiculo", "La placa debe tener el formato ABC-123.");
         }
 
@@ -107,6 +112,12 @@ public final class RegistroTaxistaValidador {
     }
 
     /** Deja solo los 9 dígitos del celular: quita espacios, guiones y el código de país +51. */
+    public static String normalizarPlaca(String placa) {
+        String valor = texto(placa).toUpperCase(Locale.ROOT);
+        return valor.matches("[A-Z0-9]{3}[0-9]{3}")
+                ? valor.substring(0, 3) + "-" + valor.substring(3) : valor;
+    }
+
     public static String normalizarTelefono(String telefono) {
         String digitos = telefono == null ? "" : telefono.replaceAll("[^0-9]", "");
         return digitos.length() == 11 && digitos.startsWith("51") ? digitos.substring(2) : digitos;

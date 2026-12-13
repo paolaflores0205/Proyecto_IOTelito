@@ -27,11 +27,19 @@ public class SeguridadConfig {
 
     @Bean
     @Order(2)
-    SecurityFilterChain panelWeb(HttpSecurity http) throws Exception {
+    SecurityFilterChain panelWeb(HttpSecurity http,
+            com.iotelito.taxiweb.service.FirebaseSuperadminProvider firebaseProvider,
+            com.iotelito.taxiweb.service.SuperadminDetailsService usuarios,
+            @org.springframework.beans.factory.annotation.Value("${IOTELITO_REMEMBER_KEY:#{T(java.util.UUID).randomUUID().toString()}}") String rememberKey) throws Exception {
         http
+                .authenticationManager(new org.springframework.security.authentication.ProviderManager(
+                        java.util.List.of(firebaseProvider,
+                                new org.springframework.security.authentication.RememberMeAuthenticationProvider(rememberKey))))
+                .rememberMe(remember -> remember.key(rememberKey).userDetailsService(usuarios)
+                        .tokenValiditySeconds(14 * 24 * 60 * 60).useSecureCookie(true))
                 .authorizeHttpRequests(peticion -> peticion
                         .requestMatchers("/", "/error", "/favicon.ico", "/css/**", "/js/**", "/img/**").permitAll()
-                        .requestMatchers("/taxistas/registro").permitAll()
+                        .requestMatchers("/taxistas/registro", "/taxistas/registro/csrf").permitAll()
                         .requestMatchers("/superadmin/**").hasRole("SUPERADMIN")
                         .anyRequest().denyAll())
                 .formLogin(login -> login

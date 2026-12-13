@@ -83,6 +83,14 @@ public class Usuario {
 
     public String getApellidos() { return apellidos; }
 
+    public String getIniciales() {
+        String nombre = nombres == null ? "" : nombres.trim();
+        String apellido = apellidos == null ? "" : apellidos.trim();
+        String iniciales = (nombre.isEmpty() ? "" : nombre.substring(0, nombre.offsetByCodePoints(0, 1)))
+                + (apellido.isEmpty() ? "" : apellido.substring(0, apellido.offsetByCodePoints(0, 1)));
+        return iniciales.isEmpty() ? "?" : iniciales.toUpperCase(java.util.Locale.ROOT);
+    }
+
     public void setApellidos(String apellidos) { this.apellidos = apellidos; }
 
     public String getCorreo() { return correo; }

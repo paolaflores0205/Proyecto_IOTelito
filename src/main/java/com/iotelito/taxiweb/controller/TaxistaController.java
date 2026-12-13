@@ -37,6 +37,15 @@ public class TaxistaController {
         return "registro-taxista";
     }
 
+    @GetMapping("/registro/csrf")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<java.util.Map<String, String>> renovarToken(
+            org.springframework.security.web.csrf.CsrfToken token) {
+        return org.springframework.http.ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(java.util.Map.of("parameterName", token.getParameterName(), "token", token.getToken()));
+    }
+
 
     @PostMapping("/registro")
     public String registrarTaxista(

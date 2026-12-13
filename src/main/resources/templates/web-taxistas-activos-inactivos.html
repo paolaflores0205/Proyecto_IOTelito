@@ -150,6 +150,7 @@
 
 
         <header class="admin-header">
+            <th:block th:replace="~{fragments/menu-movil :: controles}"></th:block>
 
 
             <div class="breadcrumb">
@@ -188,7 +189,7 @@
                    aria-label="Ver perfil del usuario">
 
                     <div class="avatar"
-                         th:text="${#strings.substring(usuarioActual.nombres,0,1) + #strings.substring(usuarioActual.apellidos,0,1)}">
+                         th:text="${usuarioActual.iniciales}">
                         SA
                     </div>
 
@@ -317,13 +318,16 @@
                             Fecha
                         </td>
                         <td>
-                            <form th:action="@{/superadmin/taxistas/{id}/disponibilidad(id=${taxista.id})}"
+                            <form th:if="${taxista.estadoSolicitud.name() == 'APROBADO'}"
+                                  th:action="@{/superadmin/taxistas/{id}/disponibilidad(id=${taxista.id})}"
                                   method="post">
                                 <input type="hidden"
                                        name="disponible"
                                        th:value="${!taxista.disponible}">
                                 <button type="submit"
                                         class="switch"
+                                        role="switch"
+                                        th:attr="aria-checked=${taxista.disponible}"
                                         th:classappend="${taxista.disponible} ? '' : ' off'"
                                         aria-label="Cambiar disponibilidad">
                                     <span class="switch-dot"></span>
@@ -695,6 +699,7 @@
 </div>
 
 
+<script th:src="@{/js/admin-menu.js}"></script>
 </body>
 
 </html>
