@@ -20,7 +20,7 @@
             android:textSize="20sp"
             android:textFontWeight="800"
             tools:ignore="UnusedAttribute"
-            android:text="@string/taxi_perfil_titulo" />
+            android:text="Mi perfil" />
 
         <!-- header-card -->
         <com.google.android.material.card.MaterialCardView
@@ -63,6 +63,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_nombre_taxista"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
@@ -70,7 +71,7 @@
                         android:textColor="@color/io_text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold"
-                        android:text="@string/taxi_perfil_titulo" />
+                        tools:text="Nombre del taxista" />
 
                     <TextView
                         android:id="@+id/tv_rating"

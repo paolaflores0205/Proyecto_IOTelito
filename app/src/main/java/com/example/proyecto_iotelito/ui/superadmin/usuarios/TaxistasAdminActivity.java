@@ -95,10 +95,22 @@ public class TaxistasAdminActivity extends AppCompatActivity {
         @Override public int getItemCount(){return rows.size();}
         @Override public void onBindViewHolder(DriverHolder holder,int position) {
             JSONObject row=rows.get(position);boolean active=row.optBoolean("activo");
+            String solicitud = row.optString("estadoSolicitud");
             ((TextView)holder.itemView.findViewById(R.id.tv_taxi_admin_name)).setText((row.optString("nombres")+" "+row.optString("apellidos")).trim());
-            ((TextView)holder.itemView.findViewById(R.id.tv_taxi_admin_details)).setText(row.optString("correo")+"\nSolicitud: "+row.optString("estadoSolicitud")+" · "+(active?"Activo":"Inactivo"));
+            ((TextView)holder.itemView.findViewById(R.id.tv_taxi_admin_details)).setText(row.optString("correo")+"\nSolicitud: "+solicitud+" · "+(active?"Activo":"Inactivo"));
             MaterialButton action=holder.itemView.findViewById(R.id.btn_taxi_admin_toggle);
-            action.setText(active?"Desactivar":"Activar");action.setEnabled(!busy && (active || "APROBADO".equals(row.optString("estadoSolicitud"))));
+            boolean canToggle = active || "APROBADO".equals(solicitud);
+            if (active) {
+                action.setText("Desactivar");
+            } else if ("APROBADO".equals(solicitud)) {
+                action.setText("Activar");
+            } else if ("RECHAZADO".equals(solicitud)) {
+                action.setText("Rechazado (panel web)");
+            } else {
+                action.setText("Pendiente: aprobar en web");
+            }
+            action.setEnabled(!busy && canToggle);
+            action.setAlpha(canToggle ? 1.0f : 0.55f);
             action.setOnClickListener(v->confirm(row));
         }
     }
