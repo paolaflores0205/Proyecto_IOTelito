@@ -8,6 +8,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.proyecto_iotelito.data.hoteladmin.FirebaseHotelAdminRepository;
@@ -43,6 +44,7 @@ public class HabitacionesActivity extends AppCompatActivity {
     /** Reservas del hotel; null mientras cargan o si no se pudieron leer. */
     @Nullable private List<ReservaAdmin> reservasHotel;
     private boolean errorReservas;
+    private static final String ESTADO_SECCIONES_ABIERTAS = "secciones_abiertas";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,6 +63,9 @@ public class HabitacionesActivity extends AppCompatActivity {
             @Override public void onEditar(Habitacion habitacion) { abrirFormulario(habitacion.id); }
             @Override public void onEliminar(Habitacion habitacion) { confirmarEliminar(habitacion); }
         });
+        if (savedInstanceState != null) {
+            adapter.setSeccionesAbiertas(savedInstanceState.getStringArrayList(ESTADO_SECCIONES_ABIERTAS));
+        }
         binding.rvHabitaciones.setLayoutManager(new LinearLayoutManager(this));
         binding.rvHabitaciones.setAdapter(adapter);
         if (FirebaseHotelAdminRepository.remote(this)) {
@@ -77,6 +82,12 @@ public class HabitacionesActivity extends AppCompatActivity {
             });
             observarReservas();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (adapter != null) outState.putStringArrayList(ESTADO_SECCIONES_ABIERTAS, adapter.getSeccionesAbiertas());
     }
 
     /** Las reservas del hotel dicen qué habitaciones tienen un huésped hoy. */
