@@ -81,10 +81,17 @@ final class TaxistaFlujo {
         ((TextView)row.findViewById(R.id.tv_avatar_inicial)).setText(e.iniciales);
         ((TextView)row.findViewById(R.id.tv_pasajero_nombre)).setText(e.nombre);
         ((TextView)row.findViewById(R.id.tv_pasajero_detalle)).setText(e.hotel);
-        View chat = row.findViewById(R.id.iv_chat);
-        chat.setOnClickListener(v -> a.startActivity(
-                ChatPasajeroTaxistaActivity.createIntent(a, e.nombre, e.iniciales).putExtra(ID, e.id)));
         boolean activo = "ASIGNADO".equals(e.estado) || "EN_CAMINO".equals(e.estado) || "EN_TRASLADO".equals(e.estado);
+        // El chat solo existe con un viaje aceptado y en curso: antes de aceptar (SOLICITADO)
+        // el servidor no deja escribir, así que el botón no se ofrece.
+        View chat = row.findViewById(R.id.iv_chat);
+        chat.setVisibility(activo ? View.VISIBLE : View.GONE);
+        if (activo) chat.setOnClickListener(v -> a.startActivity(
+                ChatPasajeroTaxistaActivity.createIntent(a, e.nombre, e.iniciales).putExtra(ID, e.id)));
+        else chat.setOnClickListener(null);
+        // La API no entrega al taxista el teléfono del cliente: un botón de llamar sin número
+        // no haría nada. El contacto con el pasajero es por el chat del viaje.
+        row.findViewById(R.id.iv_llamar).setVisibility(View.GONE);
         if (activo && com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null) {
             observarMensajesPasajero(a, e);
         }
