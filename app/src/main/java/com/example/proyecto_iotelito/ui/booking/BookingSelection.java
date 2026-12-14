@@ -36,7 +36,8 @@ public final class BookingSelection {
     }
 
     public static BookingSelection from(Intent intent) {
-        LocalDate hoy = LocalDate.now(ZoneOffset.UTC);
+        // "Hoy" según Lima; desde las 19:00 la fecha UTC ya es el día siguiente.
+        LocalDate hoy = LocalDate.now(java.time.ZoneId.of("America/Lima"));
         long entradaDefecto = hoy.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
         long salidaDefecto = hoy.plusDays(3).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
         return new BookingSelection(

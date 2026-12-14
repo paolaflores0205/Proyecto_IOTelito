@@ -146,14 +146,11 @@ public class ExplorarFragment extends Fragment {
     }
 
     private void inicializarFechasPorDefecto() {
-        Calendar cal = Calendar.getInstance(UTC);
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        fechaEntradaMillis = cal.getTimeInMillis();
-        cal.add(Calendar.DAY_OF_MONTH, 3);
-        fechaSalidaMillis = cal.getTimeInMillis();
+        // "Hoy" según Lima (no UTC: desde las 19:00 la fecha UTC ya es mañana). El calendario
+        // de Material trabaja con la medianoche UTC de cada día, por eso se convierte así.
+        java.time.LocalDate hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Lima"));
+        fechaEntradaMillis = hoy.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli();
+        fechaSalidaMillis = hoy.plusDays(3).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli();
     }
 
     /**

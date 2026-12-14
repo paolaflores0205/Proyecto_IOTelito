@@ -11,6 +11,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.proyecto_iotelito.data.hoteladmin.FirebaseHotelAdminRepository;
+import com.example.proyecto_iotelito.data.hoteladmin.OcupacionHabitaciones;
+import com.example.proyecto_iotelito.model.hoteladmin.Habitacion;
 import com.example.proyecto_iotelito.data.SessionRepository;
 import com.example.proyecto_iotelito.R;
 import com.example.proyecto_iotelito.data.HotelAdminSampleData;
@@ -20,6 +22,7 @@ import com.example.proyecto_iotelito.model.hoteladmin.ReservaAdmin;
 import com.example.proyecto_iotelito.ui.hoteladmin.reservas.CobroCheckoutActivity;
 import com.example.proyecto_iotelito.ui.hoteladmin.reservas.EstadoTaxiActivity;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -32,6 +35,9 @@ public class AdminHotelFragment extends Fragment {
     private static final int ALERTA_CHECKOUT_RESERVA_ID = 101;
     private FragmentHoteladminHotelBinding binding;
     private boolean remoteMode;
+    /** Datos del "Resumen de hoy" en modo remoto; null mientras cargan o si fallaron. */
+    @Nullable private List<Habitacion> habitacionesHoy;
+    @Nullable private List<ReservaAdmin> reservasHoy;
 
     @Nullable
     @Override
@@ -127,16 +133,14 @@ public class AdminHotelFragment extends Fragment {
                                 .putExtra(CobroCheckoutActivity.EXTRA_RESERVA_ID, first.id)));
                     }
                 });
-        repository.observe("rooms", com.example.proyecto_iotelito.model.hoteladmin.Habitacion.class).observe(getViewLifecycleOwner(), state -> {
-            if (state.loading || state.error != null) binding.tvDisponibles.setText("—");
-            else {
-                int available = 0;
-                for (com.example.proyecto_iotelito.model.hoteladmin.Habitacion room : state.data) if (room.disponible) available++;
-                binding.tvDisponibles.setText(String.valueOf(available));
-            }
+        repository.observe("rooms", Habitacion.class).observe(getViewLifecycleOwner(), state -> {
+            habitacionesHoy = state.loading || state.error != null ? null : state.data;
+            pintarOcupacionHoy();
         });
         ((com.example.proyecto_iotelito.ui.hoteladmin.HotelAdminMainActivity) requireActivity())
                 .reservations().observe(getViewLifecycleOwner(), state -> {
+                    reservasHoy = state.loading || state.error != null ? null : state.rows;
+                    pintarOcupacionHoy();
                     java.util.List<ReservaAdmin> pending = new java.util.ArrayList<>();
                     if (!state.loading && state.error == null) {
                         for (ReservaAdmin row : state.rows) {
@@ -156,6 +160,31 @@ public class AdminHotelFragment extends Fragment {
                             new Intent(requireContext(), CobroCheckoutActivity.class)
                                     .putExtra(CobroCheckoutActivity.EXTRA_RESERVA_ID, first.id)));
                 });
+    }
+
+    /**
+     * "Hab. Ocupadas" y "Hab. Disponibles" con la misma regla que las etiquetas de la
+     * pantalla Habitaciones. Mientras falten las reservas no se afirma ocupación: se
+     * muestra "—" y las habilitadas como disponibles, que era lo único conocido.
+     */
+    private void pintarOcupacionHoy() {
+        if (binding == null) return;
+        if (habitacionesHoy == null) {
+            binding.tvOcupadas.setText("—"); binding.tvOcupacion.setText("—");
+            binding.tvDisponibles.setText("—");
+            return;
+        }
+        if (reservasHoy == null) {
+            int habilitadas = 0;
+            for (Habitacion habitacion : habitacionesHoy) if (habitacion.disponible) habilitadas++;
+            binding.tvOcupadas.setText("—"); binding.tvOcupacion.setText("—");
+            binding.tvDisponibles.setText(String.valueOf(habilitadas));
+            return;
+        }
+        OcupacionHabitaciones.Resumen resumen = OcupacionHabitaciones.resumen(habitacionesHoy, reservasHoy);
+        binding.tvOcupadas.setText(String.valueOf(resumen.ocupadas));
+        binding.tvOcupacion.setText(getString(R.string.hoteladmin_stat_ocupacion, resumen.porcentajeOcupacion()));
+        binding.tvDisponibles.setText(String.valueOf(resumen.disponibles));
     }
 
     private void actualizarAlertaCheckout() {
