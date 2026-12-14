@@ -41,10 +41,47 @@
 
         <TextView style="@style/TextAppearance.IoTelito.SectionTitle" android:layout_marginTop="22dp" android:text="@string/superadmin_recent_activity" />
         <com.google.android.material.card.MaterialCardView style="@style/Widget.IoTelito.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:layout_marginBottom="16dp" app:cardCornerRadius="16dp" app:strokeColor="@color/io_border" app:strokeWidth="1dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                <TextView android:id="@+id/tv_recent_one" android:layout_width="match_parent" android:layout_height="wrap_content" android:drawableStart="@drawable/ic_building" android:drawablePadding="12dp" android:padding="6dp" android:textColor="@color/io_text_primary" app:drawableTint="@color/io_teal"/>
-                <TextView android:id="@+id/tv_recent_two" android:layout_width="match_parent" android:layout_height="wrap_content" android:drawableStart="@drawable/ic_person" android:drawablePadding="12dp" android:padding="6dp" android:textColor="@color/io_text_primary" app:drawableTint="@color/io_metric_violet"/>
-                <TextView android:id="@+id/tv_recent_three" android:layout_width="match_parent" android:layout_height="wrap_content" android:drawableStart="@drawable/ic_history" android:drawablePadding="12dp" android:padding="6dp" android:textColor="@color/io_text_primary" app:drawableTint="@color/io_teal"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="8dp">
+
+                <!-- Fila 1 -->
+                <LinearLayout android:id="@+id/row_recent_one" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="8dp">
+                    <FrameLayout android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/bg_circle_teal_light">
+                        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/ic_building" app:tint="@color/io_teal" />
+                    </FrameLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/tv_recent_one" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="@color/io_navy" android:textSize="13sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tv_recent_detail_one" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/io_text_secondary" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_recent_time_one" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/io_text_muted" android:textSize="11sp" />
+                </LinearLayout>
+
+                <View android:id="@+id/div_recent_two" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/io_divider" />
+
+                <!-- Fila 2 -->
+                <LinearLayout android:id="@+id/row_recent_two" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="8dp">
+                    <FrameLayout android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/bg_circle_teal_light">
+                        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/ic_person" app:tint="@color/hoteladmin_accent_text" />
+                    </FrameLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/tv_recent_two" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="@color/io_navy" android:textSize="13sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tv_recent_detail_two" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/io_text_secondary" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_recent_time_two" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/io_text_muted" android:textSize="11sp" />
+                </LinearLayout>
+
+                <View android:id="@+id/div_recent_three" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/io_divider" />
+
+                <!-- Fila 3 -->
+                <LinearLayout android:id="@+id/row_recent_three" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="8dp">
+                    <FrameLayout android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/bg_circle_teal_light">
+                        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:contentDescription="@null" android:src="@drawable/ic_history" app:tint="@color/io_teal" />
+                    </FrameLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginEnd="8dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/tv_recent_three" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="@color/io_navy" android:textSize="13sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tv_recent_detail_three" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" android:textColor="@color/io_text_secondary" android:textSize="12sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_recent_time_three" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/io_text_muted" android:textSize="11sp" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

@@ -56,12 +56,20 @@ public class DashboardFragment extends Fragment {
             reservations = state.rows; reservationsReady = !state.loading && state.error == null; renderSummary();
         });
         model.logs().observe(getViewLifecycleOwner(), rows -> {
-            android.widget.TextView[] recent = {binding.tvRecentOne, binding.tvRecentTwo, binding.tvRecentThree};
-            for (int i = 0; i < recent.length; i++) {
-                recent[i].setVisibility(i < rows.size() ? View.VISIBLE : View.GONE);
-                if (i < rows.size()) {
+            View[] containers = {binding.rowRecentOne, binding.rowRecentTwo, binding.rowRecentThree};
+            android.widget.TextView[] titles = {binding.tvRecentOne, binding.tvRecentTwo, binding.tvRecentThree};
+            android.widget.TextView[] details = {binding.tvRecentDetailOne, binding.tvRecentDetailTwo, binding.tvRecentDetailThree};
+            android.widget.TextView[] times = {binding.tvRecentTimeOne, binding.tvRecentTimeTwo, binding.tvRecentTimeThree};
+            binding.divRecentTwo.setVisibility(rows.size() > 1 ? View.VISIBLE : View.GONE);
+            binding.divRecentThree.setVisibility(rows.size() > 2 ? View.VISIBLE : View.GONE);
+            for (int i = 0; i < containers.length; i++) {
+                boolean visible = i < rows.size();
+                containers[i].setVisibility(visible ? View.VISIBLE : View.GONE);
+                if (visible) {
                     com.example.proyecto_iotelito.model.superadmin.ActivityLog log = rows.get(i);
-                    recent[i].setText(log.title + "\n" + log.detail + "\n" + log.time);
+                    titles[i].setText(log.title);
+                    details[i].setText(log.detail);
+                    times[i].setText(log.time);
                 }
             }
         });

@@ -27,32 +27,37 @@ public class CodigoQrTaxiActivity extends TaxiServiceScreen {
     }
 
     protected void render(JSONObject s) {
-        boolean done = "FINALIZADO".equals(s.optString("estado"));
-        findViewById(R.id.tv_finalizar_viaje).setVisibility(done ? View.VISIBLE : View.GONE);
+        String estado = s.optString("estado");
+        boolean done = "FINALIZADO".equals(estado);
+        boolean rated = !s.isNull("calificacion");
+        findViewById(R.id.tv_finalizar_viaje).setVisibility(done && !rated ? View.VISIBLE : View.GONE);
+        ((TextView) findViewById(R.id.tv_qr_estado_pill)).setText(etiquetaEstado(estado));
+
         JSONObject d = s.optJSONObject("taxista");
-        ((TextView) findViewById(R.id.taxi_qr_details))
-                .setText(
-                        s.optString("estado").replace('_', ' ')
-                                + (d == null
-                                        ? ""
-                                        : "\n"
-                                                + d.optString("nombres")
-                                                + " · "
-                                                + d.optJSONObject("vehiculo").optString("placa"))
-                                + "\n"
-                                + s.optJSONObject("aeropuerto").optString("nombre"));
+        JSONObject aero = s.optJSONObject("aeropuerto");
+        String detalleConductor;
+        if (d == null) {
+            detalleConductor = "Esperando conductor";
+        } else {
+            String nombre = (d.optString("nombres") + " " + d.optString("apellidos")).trim();
+            JSONObject car = d.optJSONObject("vehiculo");
+            String placa = car == null ? "" : car.optString("placa").trim();
+            detalleConductor = placa.isEmpty() ? nombre : nombre + " · " + placa;
+        }
+        ((TextView) findViewById(R.id.taxi_qr_details)).setText(detalleConductor);
+        ((TextView) findViewById(R.id.tv_qr_aeropuerto))
+                .setText(aero == null ? "" : aero.optString("nombre"));
+
         if (done) {
-            findViewById(R.id.tv_qr_desc).setVisibility(View.GONE);
+            findViewById(R.id.card_qr_ticket).setVisibility(View.GONE);
             ImageView qrView = findViewById(R.id.taxi_qr_image);
             qrView.setImageDrawable(null);
-            qrView.setVisibility(View.GONE);
             findViewById(R.id.panel_viaje_finalizado).setVisibility(View.VISIBLE);
             mostrarCodigo(null);
             shown = false;
             return;
         }
-        findViewById(R.id.tv_qr_desc).setVisibility(View.VISIBLE);
-        findViewById(R.id.taxi_qr_image).setVisibility(View.VISIBLE);
+        findViewById(R.id.card_qr_ticket).setVisibility(View.VISIBLE);
         findViewById(R.id.panel_viaje_finalizado).setVisibility(View.GONE);
         if (!loading && !shown) {
             loading = true;
@@ -99,5 +104,16 @@ public class CodigoQrTaxiActivity extends TaxiServiceScreen {
         TextView texto = findViewById(R.id.taxi_qr_codigo);
         texto.setText(codigo == null ? "" : codigo);
         texto.setVisibility(codigo == null || codigo.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private String etiquetaEstado(String estado) {
+        if (estado == null) return "Solicitado";
+        switch (estado) {
+            case "ASIGNADO": return "Taxista asignado";
+            case "EN_CAMINO": return "En camino";
+            case "EN_TRASLADO": return "En traslado";
+            case "FINALIZADO": return "Finalizado";
+            default: return estado.replace('_', ' ');
+        }
     }
 }

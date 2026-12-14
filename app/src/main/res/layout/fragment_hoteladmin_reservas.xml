@@ -4,65 +4,157 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/io_surface_variant"
+    android:background="@color/io_background"
     android:orientation="vertical"
     tools:context=".ui.hoteladmin.reservas.AdminReservasFragment">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/io_navy"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="16dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="16dp"
-        android:text="@string/hoteladmin_reservas_titulo_corto"
-        android:textColor="@color/white"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:paddingVertical="16dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/hoteladmin_reservas_titulo_corto"
+            android:textColor="@color/white"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+        <include layout="@layout/view_hoteladmin_logo" />
+    </LinearLayout>
 
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/Widget.IoTelito.Input"
+    <!-- Barra compacta de búsqueda + botón Filtros estilo Cliente -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="6dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.IoTelito.Input.Compact"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:startIconDrawable="@drawable/ic_search"
+            app:startIconTint="@color/io_text_muted">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_buscar"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:hint="@string/hoteladmin_buscar_reservas"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingVertical="0dp"
+                android:textSize="13sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_toggle_filtros"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="Filtros"
+            android:textAllCaps="false"
+            android:textColor="@color/io_navy"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/white"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/io_border"
+            app:strokeWidth="1dp" />
+    </LinearLayout>
+
+    <!-- Panel desplegable de filtros estilizado (colapsado por defecto) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_filtros"
+        style="@style/Widget.IoTelito.Card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="12dp"
-        android:hint="@string/hoteladmin_buscar_reservas"
-        app:startIconDrawable="@drawable/ic_search">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_buscar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="text"
-            android:maxLines="1" />
-    </com.google.android.material.textfield.TextInputLayout>
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="14dp"
+        app:strokeColor="@color/io_border"
+        app:strokeWidth="1dp">
 
-    <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chip_group_fecha"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            app:singleLine="false"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-            <com.google.android.material.chip.Chip android:id="@+id/chip_todas_fechas" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_todas" />
-            <com.google.android.material.chip.Chip android:id="@+id/chip_hoy" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_hoy" />
-            <com.google.android.material.chip.Chip android:id="@+id/chip_semana" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_semana" />
-        </com.google.android.material.chip.ChipGroup>
+            android:orientation="vertical"
+            android:padding="12dp">
 
-    <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chip_group_estado"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            app:singleLine="false"
-            app:selectionRequired="true"
-            app:singleSelection="true">
-            <com.google.android.material.chip.Chip android:id="@+id/chip_todos_estados" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_todos_estados" />
-            <com.google.android.material.chip.Chip android:id="@+id/chip_proximas" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_proximas" />
-            <com.google.android.material.chip.Chip android:id="@+id/chip_hospedados" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_hospedados" />
-            <com.google.android.material.chip.Chip android:id="@+id/chip_checkout" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_estado_checkout" />
-            <com.google.android.material.chip.Chip android:id="@+id/chip_finalizadas" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_finalizadas" />
-        </com.google.android.material.chip.ChipGroup>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Fecha"
+                android:textColor="@color/io_text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none">
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chip_group_fecha"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="6dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_todas_fechas" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_todas" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_hoy" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_hoy" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_semana" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_fecha_semana" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Estado"
+                android:textColor="@color/io_text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none">
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chip_group_estado"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="6dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_todos_estados" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_todos_estados" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_proximas" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_proximas" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_hospedados" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_hospedados" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_checkout" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_estado_checkout" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip_finalizadas" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/hoteladmin_filtro_finalizadas" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/tv_cantidad"
@@ -71,10 +163,12 @@
         android:paddingHorizontal="16dp"
         android:paddingVertical="6dp"
         android:textColor="@color/io_text_secondary"
+        android:textSize="12sp"
         android:textStyle="bold"
         tools:text="1 reserva" />
 
     <FrameLayout
+        android:id="@+id/container_reservas"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">

@@ -118,8 +118,12 @@ public class ExplorarFragment extends Fragment {
                     startActivity(intent);
                 });
         rvRecomendados.setAdapter(recomendadosAdapter);
+        if (hotelesActivos.isEmpty()) {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(getActivity(), "Cargando hoteles…");
+        }
         com.example.proyecto_iotelito.data.HotelCatalogRepository.observar(requireContext())
                 .observe(getViewLifecycleOwner(), hoteles -> {
+                    com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(getActivity());
                     List<Hotel> activos = new ArrayList<>();
                     for (Hotel hotel : hoteles) if (hotel.active) activos.add(hotel);
                     hotelesActivos.clear();

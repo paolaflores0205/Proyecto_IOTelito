@@ -46,18 +46,31 @@ public class UsuariosFragment extends Fragment {
         binding.rvUsers.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvUsers.setAdapter(adapter);
         binding.etUserSearch.addTextChangedListener(new SimpleTextWatcher(this::renderUsers));
+        binding.btnToggleUserFilters.setOnClickListener(v -> {
+            boolean abierto = binding.cardUserFilters.getVisibility() == View.VISIBLE;
+            binding.cardUserFilters.setVisibility(abierto ? View.GONE : View.VISIBLE);
+            binding.btnToggleUserFilters.setStrokeColorResource(abierto ? R.color.io_border : R.color.io_teal);
+            binding.btnToggleUserFilters.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    requireContext().getColor(abierto ? R.color.white : R.color.io_info_bg)));
+        });
         binding.chipGroupRoles.setOnCheckedStateChangeListener((group, checkedIds) -> renderUsers());
         binding.chipGroupStatus.setOnCheckedStateChangeListener((group, checkedIds) -> renderUsers());
         if (savedInstanceState == null && getArguments() != null
                 && "inactive".equals(getArguments().getString("alert_filter"))) {
             binding.chipGroupRoles.clearCheck();
             binding.chipGroupStatus.check(R.id.chip_inactive);
+            binding.cardUserFilters.setVisibility(View.VISIBLE);
         }
         SuperadminViewModel model = new ViewModelProvider(this).get(SuperadminViewModel.class);
         model.usersState().observe(getViewLifecycleOwner(), state -> {
             users = state.users;
             syncLoading = state.loading;
             syncError = state.error;
+            if (state.loading) {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(binding.containerUsers, "Cargando usuarios…");
+            } else {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(binding.containerUsers);
+            }
             binding.tvUsersSyncState.setText(state.loading ? "Cargando usuarios…"
                     : state.error == null ? "Administra las cuentas y sus permisos de acceso" : state.error);
             binding.tvUsersSyncState.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(),

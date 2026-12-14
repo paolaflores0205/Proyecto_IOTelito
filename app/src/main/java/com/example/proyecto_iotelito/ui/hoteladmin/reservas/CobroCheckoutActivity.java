@@ -56,7 +56,9 @@ public class CobroCheckoutActivity extends AppCompatActivity {
         if (remote != null) {
             binding.tvAviso.setText("Cobro simulado · sin cargos bancarios.");
             binding.btnConfirmar.setText("Confirmar cobro simulado");
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(this, "Cargando reserva…");
             remote.load(getIntent().getIntExtra(EXTRA_RESERVA_ID, -1), row -> {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(this);
                 if (isFinishing() || isDestroyed()) return;
                 reserva = row; mostrarReserva(); binding.btnConfirmar.setEnabled(true);
                 if (reserva.estado == ReservaAdmin.EstadoCheckout.CHECKOUT_PENDIENTE) {
@@ -64,7 +66,7 @@ public class CobroCheckoutActivity extends AppCompatActivity {
                 } else if (reserva.estado != ReservaAdmin.EstadoCheckout.FINALIZADA) {
                     cargarServiciosSolicitadosSoloLectura();
                 }
-            }, error -> { Toast.makeText(this, error, Toast.LENGTH_LONG).show(); finish(); });
+            }, error -> { com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(this); Toast.makeText(this, error, Toast.LENGTH_LONG).show(); finish(); });
         } else { mostrarReserva(); binding.btnConfirmar.setEnabled(true); }
     }
 

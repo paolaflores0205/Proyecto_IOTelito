@@ -1,57 +1,213 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/io_background">
-    <include android:id="@+id/sub_header" layout="@layout/item_sub_header"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:padding="20dp">
-        <TextView android:id="@+id/tv_qr_desc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:text="@string/taxi_api_qr_desc" android:textColor="@color/io_navy" android:textSize="14sp"/>
-        <ImageView android:id="@+id/taxi_qr_image" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:padding="12dp" android:contentDescription="@string/taxi_api_qr" android:scaleType="fitCenter" android:background="@color/white"/>
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/panel_viaje_finalizado"
-            style="@style/Widget.IoTelito.Card"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/io_background"
+    android:orientation="vertical">
+
+    <include android:id="@+id/sub_header" layout="@layout/item_sub_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:visibility="gone"
-            app:strokeColor="@color/io_divider"
-            app:strokeWidth="1dp">
-            <LinearLayout
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Tarjeta principal tipo pase QR -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_qr_ticket"
+                style="@style/Widget.IoTelito.Card"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="24dp">
-                <FrameLayout
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:background="@drawable/bg_circle_teal_light">
-                    <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_check_circle"
-                        app:tint="@color/io_teal"
-                        android:contentDescription="@null"/>
-                </FrameLayout>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="¡Viaje finalizado!"
-                    android:textColor="@color/io_navy"
-                    android:textSize="20sp"
-                    android:textStyle="bold"/>
-                <TextView
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="3dp"
+                app:strokeColor="@color/io_border"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/tv_qr_estado_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_teal_pill"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        tools:text="En traslado" />
+
+                    <TextView
+                        android:id="@+id/tv_qr_desc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:text="Muéstralo al conductor al llegar al aeropuerto"
+                        android:textColor="@color/io_text_secondary"
+                        android:textSize="13sp" />
+
+                    <!-- Marco limpio para el código QR -->
+                    <FrameLayout
+                        android:layout_width="232dp"
+                        android:layout_height="232dp"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/bg_input_readonly"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:id="@+id/taxi_qr_image"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/white"
+                            android:contentDescription="@string/taxi_api_qr"
+                            android:scaleType="fitCenter" />
+                    </FrameLayout>
+
+                    <!-- Código manual de respaldo en chip discreto -->
+                    <TextView
+                        android:id="@+id/taxi_qr_codigo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_tag_gray"
+                        android:fontFamily="monospace"
+                        android:gravity="center"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/io_navy"
+                        android:textIsSelectable="true"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:text="IOT-TAXI-8421"
+                        tools:visibility="visible" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="16dp"
+                        android:background="@color/io_divider" />
+
+                    <!-- Resumen compacto: conductor/placa y destino -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_taxi"
+                            app:tint="@color/io_teal" />
+
+                        <TextView
+                            android:id="@+id/taxi_qr_details"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textColor="@color/io_navy"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            tools:text="Carlos Mendoza · ABC-123" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_qr_aeropuerto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="28dp"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="@color/io_text_secondary"
+                        android:textSize="12sp"
+                        tools:text="Aeropuerto Internacional Jorge Chávez" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Estado cuando el viaje ya fue finalizado -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/panel_viaje_finalizado"
+                style="@style/Widget.IoTelito.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="20dp"
+                app:strokeColor="@color/io_border"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="Tu código QR fue validado y el traslado al aeropuerto concluyó correctamente. Ahora puedes calificar a tu conductor."
-                    android:textColor="@color/io_text_secondary"
-                    android:textSize="13sp"/>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-        <!-- Código del QR en texto: respaldo si la cámara del taxista no puede escanearlo. -->
-        <TextView android:id="@+id/taxi_qr_codigo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:fontFamily="monospace" android:textStyle="bold" android:textSize="17sp" android:textColor="@color/io_navy" android:textIsSelectable="true" android:visibility="gone"/>
-        <TextView android:id="@+id/taxi_qr_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="16dp" android:textColor="@color/io_navy" android:textSize="14sp"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/tv_finalizar_viaje" style="@style/Widget.IoTelito.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/taxi_api_rating"/>
-    </LinearLayout>
+                    android:orientation="vertical"
+                    android:padding="28dp">
+
+                    <FrameLayout
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:background="@drawable/bg_circle_teal_light">
+
+                        <ImageView
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_check_circle"
+                            app:tint="@color/io_teal" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="¡Viaje finalizado!"
+                        android:textColor="@color/io_navy"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="Código validado. Ya puedes calificar a tu conductor."
+                        android:textColor="@color/io_text_secondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tv_finalizar_viaje"
+                style="@style/Widget.IoTelito.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/taxi_api_rating"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

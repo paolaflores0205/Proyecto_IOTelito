@@ -43,6 +43,11 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
             if (user != null) renderHotel();
         });
         model.usersState().observe(this, state -> {
+            if (state.loading) {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(this, "Cargando usuario…");
+            } else {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(this);
+            }
             user = null;
             for (AdminUser row : state.users) if (row.uid != null && row.uid.equals(uid)) user = row;
             binding.btnToggleUser.setEnabled(canChange() && !Boolean.TRUE.equals(model.busy().getValue()));
@@ -50,9 +55,9 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
             else {
                 binding.tvName.setText(state.loading ? "Cargando usuario…" : "Usuario no disponible");
                 binding.tvEmail.setText(state.error == null ? "No se encontró un perfil con ese UID." : state.error);
-                binding.tvDocument.setText(""); binding.tvPhone.setText(""); binding.tvRole.setText("");
-                binding.tvHotel.setVisibility(View.GONE);
-                binding.tvRegistered.setText(""); binding.tvLastAccess.setText(""); binding.tvStatus.setText("");
+                binding.tvDocument.setText("—"); binding.tvPhone.setText("—"); binding.tvRole.setText("—");
+                binding.rowHotel.setVisibility(View.GONE);
+                binding.tvRegistered.setText("—"); binding.tvLastAccess.setText("—"); binding.tvStatus.setText("—");
                 binding.tvInitials.setText("?");
             }
         });
@@ -66,21 +71,27 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
     private void render() {
         String[] names = user.name.trim().split("\\s+");
         String initials = names[0].substring(0, 1) + names[Math.min(1, names.length - 1)].substring(0, 1);
-        binding.tvInitials.setText(initials);
+        binding.tvInitials.setText(initials.toUpperCase(java.util.Locale.ROOT));
         binding.tvName.setText(user.name);
         binding.tvStatus.setText(user.active ? R.string.superadmin_filter_active : R.string.superadmin_filter_inactive);
         binding.tvStatus.setTextColor(ContextCompat.getColor(this, user.active ? R.color.io_success_text : R.color.io_danger_text));
-        binding.tvDocument.setText(getString(R.string.superadmin_document) + " " + user.document);
-        binding.tvPhone.setText(getString(R.string.superadmin_phone) + " " + user.phone);
-        binding.tvEmail.setText(getString(R.string.superadmin_email) + " " + user.email);
-        binding.tvRole.setText(getString(R.string.superadmin_role) + " " + user.role);
+        binding.tvStatus.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
+                user.active ? R.color.io_success_bg : R.color.io_danger_bg)));
+        binding.tvDocument.setText(valorSeguro(user.document));
+        binding.tvPhone.setText(valorSeguro(user.phone));
+        binding.tvEmail.setText(valorSeguro(user.email));
+        binding.tvRole.setText(valorSeguro(user.role));
         renderHotel();
-        binding.tvRegistered.setText(getString(R.string.superadmin_registration_date) + " " + user.registeredAt);
-        binding.tvLastAccess.setText(getString(R.string.superadmin_last_access) + " " + user.lastAccess);
+        binding.tvRegistered.setText(valorSeguro(user.registeredAt));
+        binding.tvLastAccess.setText(valorSeguro(user.lastAccess));
         binding.btnToggleUser.setText("Taxista".equals(user.role) ? "Gestionar taxista" : getString(user.active ? R.string.superadmin_deactivate_user : R.string.superadmin_activate_user));
         int color = ContextCompat.getColor(this, user.active ? R.color.io_danger_text : R.color.io_teal);
         binding.btnToggleUser.setTextColor(color);
         binding.btnToggleUser.setStrokeColor(ColorStateList.valueOf(color));
+    }
+
+    private String valorSeguro(String value) {
+        return value == null || value.trim().isEmpty() ? "No registrado" : value.trim();
     }
 
     private void renderHotel() {
@@ -89,7 +100,7 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
                 || "Administrador de hotel".equals(user.role)
                 || user.hotelId != null;
         if (!showHotel) {
-            binding.tvHotel.setVisibility(View.GONE);
+            binding.rowHotel.setVisibility(View.GONE);
             return;
         }
         String hotelLabel = "Sin asignar";
@@ -102,8 +113,8 @@ public class DetalleUsuarioActivity extends AppCompatActivity {
                 }
             }
         }
-        binding.tvHotel.setText("Hotel asignado: " + hotelLabel);
-        binding.tvHotel.setVisibility(View.VISIBLE);
+        binding.tvHotel.setText(hotelLabel);
+        binding.rowHotel.setVisibility(View.VISIBLE);
     }
 
     private void confirmStatusChange() {

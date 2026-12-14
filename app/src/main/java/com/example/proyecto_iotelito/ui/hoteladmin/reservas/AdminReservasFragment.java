@@ -53,17 +53,30 @@ public class AdminReservasFragment extends Fragment {
         binding.rvReservas.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvReservas.setAdapter(adapter);
         binding.etBuscar.addTextChangedListener(new SimpleTextWatcher(this::renderReservas));
+        binding.btnToggleFiltros.setOnClickListener(v -> {
+            boolean abierto = binding.cardFiltros.getVisibility() == View.VISIBLE;
+            binding.cardFiltros.setVisibility(abierto ? View.GONE : View.VISIBLE);
+            binding.btnToggleFiltros.setStrokeColorResource(abierto ? R.color.io_border : R.color.io_teal);
+            binding.btnToggleFiltros.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    requireContext().getColor(abierto ? R.color.white : R.color.io_info_bg)));
+        });
         binding.chipGroupEstado.setOnCheckedStateChangeListener((group, ids) -> renderReservas());
         binding.chipGroupFecha.setOnCheckedStateChangeListener((group, ids) -> renderReservas());
         // Por defecto se ven todas; si arrancara en "Próximas" ocultaría los checkouts pendientes.
         binding.chipTodosEstados.setChecked(true);
         binding.chipTodasFechas.setChecked(true);
         if (remote) {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(binding.containerReservas, "Cargando reservas…");
             new com.example.proyecto_iotelito.data.hoteladmin.FirebaseHotelOperations(requireContext()).reservations()
                     .observe(getViewLifecycleOwner(), state -> {
                         rows = state.rows;
                         renderReservas();
-                        if (state.loading) binding.tvCantidad.setText("Consultando reservas…");
+                        if (state.loading) {
+                            binding.tvCantidad.setText("Consultando reservas…");
+                            com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(binding.containerReservas, "Cargando reservas…");
+                        } else {
+                            com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(binding.containerReservas);
+                        }
                         if (state.error != null) binding.tvSinResultados.setText(state.error);
                     });
         }

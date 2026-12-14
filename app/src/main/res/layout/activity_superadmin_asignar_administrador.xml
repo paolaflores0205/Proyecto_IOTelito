@@ -2,35 +2,221 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/io_surface_variant" android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/io_background"
+    android:orientation="vertical"
     tools:context=".ui.superadmin.hoteles.AsignarAdministradorActivity">
 
     <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
-        android:background="@color/io_surface" app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="@string/superadmin_assign_admin_title" app:titleTextColor="@color/io_navy" />
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/io_navy"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/white"
+        app:title="@string/superadmin_assign_admin_title"
+        app:titleTextColor="@color/white" />
 
-    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/superadmin_selected_hotel" android:textColor="@color/io_text_secondary" android:textStyle="bold" />
-            <TextView android:id="@+id/tv_hotel_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="@color/io_navy" android:textSize="20sp" android:textStyle="bold" tools:text="Hotel Sol de Miraflores" />
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/superadmin_current_admin" android:textColor="@color/io_navy" android:textStyle="bold" />
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.IoTelito.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
-                <TextView android:id="@+id/tv_current_admin" android:layout_width="match_parent" android:layout_height="wrap_content" android:drawableStart="@drawable/ic_person" android:drawablePadding="12dp" android:padding="16dp" android:textColor="@color/io_text_primary" android:textStyle="bold" app:drawableTint="@color/io_teal" tools:text="Juan Carlos Huamán\njuan.huaman@iotelito.pe" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Tarjeta del hotel seleccionado -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.IoTelito.Card.Metric"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="10dp">
+                        <FrameLayout
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_circle_teal_light">
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_building"
+                                app:tint="@color/io_teal" />
+                        </FrameLayout>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/superadmin_selected_hotel"
+                                android:textColor="@color/io_text_muted"
+                                android:textSize="11sp" />
+                            <TextView
+                                android:id="@+id/tv_hotel_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:textColor="@color/io_navy"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                tools:text="Hotel Sol de Miraflores" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/io_divider" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingVertical="10dp">
+                        <FrameLayout
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_circle_teal_light">
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_person"
+                                app:tint="@color/io_teal" />
+                        </FrameLayout>
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/superadmin_current_admin"
+                                android:textColor="@color/io_text_muted"
+                                android:textSize="11sp" />
+                            <TextView
+                                android:id="@+id/tv_current_admin"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="1dp"
+                                android:textColor="@color/io_navy"
+                                android:textSize="14sp"
+                                android:textStyle="bold"
+                                tools:text="Juan Carlos Huamán" />
+                        </LinearLayout>
+                        <TextView
+                            android:id="@+id/tv_current_admin_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_info_box_teal"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="4dp"
+                            android:text="Asignado"
+                            android:textColor="@color/hoteladmin_accent_text"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/superadmin_search_new_admin" android:textColor="@color/io_navy" android:textStyle="bold" />
-            <com.google.android.material.textfield.TextInputLayout style="@style/Widget.IoTelito.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:hint="@string/superadmin_admin_search_hint" app:startIconDrawable="@drawable/ic_search">
-                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_search" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text"  android:maxLength="500" />
+            <!-- Selección de nuevo administrador -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/superadmin_search_new_admin"
+                android:textColor="@color/io_navy"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.IoTelito.Input.Compact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:startIconDrawable="@drawable/ic_search"
+                app:startIconTint="@color/io_text_muted">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_search"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:hint="@string/superadmin_admin_search_hint"
+                    android:inputType="text"
+                    android:maxLength="500"
+                    android:maxLines="1"
+                    android:paddingVertical="0dp"
+                    android:textSize="13sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView android:id="@+id/tv_assignment_state" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="@color/io_text_secondary" android:textSize="12sp" />
-            <RadioGroup android:id="@+id/radio_group_admins" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_unassign" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="Desvincular administrador actual" android:enabled="false" />
+            <TextView
+                android:id="@+id/tv_assignment_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/io_text_secondary"
+                android:textSize="12sp" />
 
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_assign" style="@style/Widget.IoTelito.Button.Primary" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="24dp" android:text="@string/superadmin_assign_admin_button" android:enabled="false" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_admins_list"
+                style="@style/Widget.IoTelito.Card.Metric"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp">
+
+                <RadioGroup
+                    android:id="@+id/radio_group_admins"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="4dp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_assign"
+                style="@style/Widget.IoTelito.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="18dp"
+                android:enabled="false"
+                android:text="@string/superadmin_assign_admin_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_unassign"
+                style="@style/Widget.IoTelito.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="20dp"
+                android:enabled="false"
+                android:text="Desvincular administrador actual"
+                android:textColor="@color/io_danger_text"
+                app:strokeColor="@color/io_danger_text" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

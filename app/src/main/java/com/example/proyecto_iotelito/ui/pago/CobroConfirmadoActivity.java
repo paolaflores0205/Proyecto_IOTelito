@@ -46,6 +46,7 @@ public class CobroConfirmadoActivity extends AppCompatActivity {
             findViewById(R.id.btn_reintentar_cobro).setVisibility(View.VISIBLE); return;
         }
         int id = getIntent().getIntExtra(EXTRA_RESERVA_ID, -1);
+        com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(this, "Consultando comprobante…");
         ClientLocalTasks.run(this, this, () -> {
             Reserva row = ReservaRepository.getInstance(this).buscarPorId(id);
             if (row == null) throw new IllegalArgumentException("No se encontró tu reserva.");
@@ -60,6 +61,7 @@ public class CobroConfirmadoActivity extends AppCompatActivity {
             }
             return new Object[]{row, hotel.name, receipt, hotel, solicitados};
         }, data -> {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(this);
             if (request != version) return;
             reserva = (Reserva)data[0];
             hotelNombreActual = (String)data[1];
@@ -137,6 +139,7 @@ public class CobroConfirmadoActivity extends AppCompatActivity {
             btnPdf.setVisibility(View.VISIBLE);
             ClientCheckoutNotifications.notificarUnaVez(this, reserva, receipt);
         }, () -> {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(this);
             if (request != version) return;
             text(R.id.tv_titulo_cobro, "No se pudo consultar");
             text(R.id.tv_estado_cobro, ConexionCliente.disponible(this)

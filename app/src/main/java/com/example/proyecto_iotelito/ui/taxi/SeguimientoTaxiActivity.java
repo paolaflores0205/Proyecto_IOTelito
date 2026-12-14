@@ -22,7 +22,7 @@ public class SeguimientoTaxiActivity extends TaxiServiceScreen {
     private Marker driver;
     private boolean centered, lugares;
     private MapaRuta ruta;
-    private String infoBase = "", resumenRuta;
+    private String resumenRuta;
     private int formatoRuta = R.string.mapa_ruta_al_hotel;
 
     @Override
@@ -65,24 +65,44 @@ public class SeguimientoTaxiActivity extends TaxiServiceScreen {
 
     protected void render(JSONObject s) {
         JSONObject p = s.optJSONObject("taxista"), u = s.optJSONObject("ubicacion");
-        String info = s.optString("estado").replace('_', ' ');
-        if (p != null) {
-            JSONObject car = p.optJSONObject("vehiculo");
-            info +=
-                    "\n"
-                            + p.optString("nombres")
-                            + " "
-                            + p.optString("apellidos")
-                            + "\n"
-                            + car.optString("marca")
-                            + " "
-                            + car.optString("modelo")
-                            + " · "
-                            + car.optString("placa")
-                            + "\nValoración: "
-                            + p.optDouble("calificacion");
-        }
         String estado = s.optString("estado");
+        TextView tvEstadoPill = findViewById(R.id.tv_taxi_estado_pill);
+        tvEstadoPill.setText(etiquetaEstado(estado));
+
+        TextView tvNombre = findViewById(R.id.tv_conductor_nombre);
+        TextView tvInfo = findViewById(R.id.taxi_map_info);
+        TextView tvIniciales = findViewById(R.id.tv_conductor_iniciales);
+        View ivIcono = findViewById(R.id.iv_conductor_icono);
+        View ratingPill = findViewById(R.id.layout_rating_pill);
+        TextView tvRating = findViewById(R.id.tv_conductor_rating);
+
+        if (p != null) {
+            String nombre = (p.optString("nombres") + " " + p.optString("apellidos")).trim();
+            tvNombre.setText(nombre.isEmpty() ? "Taxista asignado" : nombre);
+            tvIniciales.setText(iniciales(nombre));
+            tvIniciales.setVisibility(View.VISIBLE);
+            ivIcono.setVisibility(View.GONE);
+
+            JSONObject car = p.optJSONObject("vehiculo");
+            String modelo = car == null ? "" : (car.optString("marca") + " " + car.optString("modelo")).trim();
+            String placa = car == null ? "" : car.optString("placa").trim();
+            String vehiculoTexto = modelo.isEmpty() ? placa
+                    : (placa.isEmpty() ? modelo : modelo + " · " + placa);
+            tvInfo.setText(vehiculoTexto.isEmpty() ? "Vehículo asignado" : vehiculoTexto);
+
+            double calif = p.optDouble("calificacion", 0);
+            ratingPill.setVisibility(View.VISIBLE);
+            tvRating.setText(calif > 0
+                    ? String.format(java.util.Locale.US, "%.1f", calif)
+                    : "Nuevo");
+        } else {
+            tvNombre.setText(R.string.taxi_hero_solicitado);
+            tvInfo.setText(R.string.taxi_api_wait_location);
+            tvIniciales.setVisibility(View.GONE);
+            ivIcono.setVisibility(View.VISIBLE);
+            ratingPill.setVisibility(View.GONE);
+        }
+
         boolean activo = !"FINALIZADO".equals(estado) && !"CANCELADO".equals(estado);
         if (activo && !lugares) {
             // El taxi va al hotel; en el traslado, al aeropuerto. Sin taxi asignado se ve hotel → aeropuerto.
@@ -97,8 +117,11 @@ public class SeguimientoTaxiActivity extends TaxiServiceScreen {
         if (formato != formatoRuta || !activo) resumenRuta = null;
         formatoRuta = formato;
         ruta.haciaHotel(alHotel);
-        if (u == null) info += "\n" + getString(R.string.taxi_api_wait_location);
-        else {
+
+        TextView tvActualizacion = findViewById(R.id.tv_taxi_actualizacion);
+        if (u == null) {
+            tvActualizacion.setText(activo ? "Esperando GPS…" : "Viaje cerrado");
+        } else {
             GeoPoint point = new GeoPoint(u.optDouble("lat"), u.optDouble("lng"));
             if (driver == null) {
                 driver = new Marker(map);
@@ -118,22 +141,24 @@ public class SeguimientoTaxiActivity extends TaxiServiceScreen {
             }
             map.invalidate();
             try {
-                info +=
-                        "\nActualizada a las "
+                tvActualizacion.setText(
+                        "GPS "
                                 + java.time.Instant.parse(u.optString("registradaEn"))
                                         .atZone(java.time.ZoneId.of("America/Lima"))
                                         .format(
                                                 java.time.format.DateTimeFormatter.ofPattern(
-                                                        "HH:mm:ss"));
+                                                        "HH:mm:ss")));
             } catch (Exception ignored) {
-                info += "\nUbicación recibida";
+                tvActualizacion.setText("GPS activo");
             }
         }
-        infoBase = info;
         pintarInfo();
-        boolean done = "FINALIZADO".equals(s.optString("estado"));
-        findViewById(R.id.taxi_map_rate).setVisibility(done ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btn_ver_qr).setEnabled(p != null && !done);
+        boolean done = "FINALIZADO".equals(estado);
+        boolean rated = !s.isNull("calificacion");
+        findViewById(R.id.taxi_map_rate).setVisibility(done && !rated ? View.VISIBLE : View.GONE);
+        View btnQr = findViewById(R.id.btn_ver_qr);
+        btnQr.setEnabled(p != null && !done);
+        btnQr.setVisibility(done ? View.GONE : View.VISIBLE);
         View chat = findViewById(R.id.taxi_map_chat);
         var usuario = SessionRepository.obtener(this);
         boolean cliente = usuario != null && usuario.getRole() == UserRole.CLIENT;
@@ -146,9 +171,34 @@ public class SeguimientoTaxiActivity extends TaxiServiceScreen {
     }
 
     private void pintarInfo() {
-        String texto = infoBase;
-        if (resumenRuta != null) texto += "\n" + getString(formatoRuta, resumenRuta);
-        ((TextView) findViewById(R.id.taxi_map_info)).setText(texto);
+        TextView tvRuta = findViewById(R.id.tv_ruta_resumen);
+        if (resumenRuta != null && !resumenRuta.trim().isEmpty()) {
+            tvRuta.setText(getString(formatoRuta, resumenRuta));
+            tvRuta.setVisibility(View.VISIBLE);
+        } else {
+            tvRuta.setVisibility(View.GONE);
+        }
+    }
+
+    private String etiquetaEstado(String estado) {
+        if (estado == null) return "Solicitado";
+        switch (estado) {
+            case "ASIGNADO": return "Taxista asignado";
+            case "EN_CAMINO": return "En camino al hotel";
+            case "EN_TRASLADO": return "En traslado al aeropuerto";
+            case "FINALIZADO": return "Viaje finalizado";
+            case "CANCELADO": return "Cancelado";
+            default: return "Buscando taxista";
+        }
+    }
+
+    private String iniciales(String nombre) {
+        if (nombre == null || nombre.trim().isEmpty()) return "TX";
+        String[] partes = nombre.trim().split("\\s+");
+        String ini = partes.length >= 2
+                ? ("" + partes[0].charAt(0) + partes[1].charAt(0))
+                : partes[0].substring(0, Math.min(2, partes[0].length()));
+        return ini.toUpperCase(java.util.Locale.ROOT);
     }
 
     @Override

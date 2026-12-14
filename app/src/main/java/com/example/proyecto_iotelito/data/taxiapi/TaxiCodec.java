@@ -56,6 +56,8 @@ public final class TaxiCodec {
                 "conductor",
                 driver == null
                         ? ""
-                        : driver.optString("nombres") + " " + driver.optString("apellidos"));
+                        : driver.optString("nombres") + " " + driver.optString("apellidos"),
+                "calificado",
+                !s.isNull("calificacion"));
     }
 }

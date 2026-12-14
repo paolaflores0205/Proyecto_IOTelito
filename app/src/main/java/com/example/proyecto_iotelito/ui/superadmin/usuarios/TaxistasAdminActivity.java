@@ -48,7 +48,15 @@ public class TaxistasAdminActivity extends AppCompatActivity {
         return !isFinishing() && FirebaseAuth.getInstance().getCurrentUser()!=null
                 && uid.equals(FirebaseAuth.getInstance().getCurrentUser().getUid());
     }
-    private void busy(boolean value) {busy=value;refresh.setEnabled(!value);filter.setEnabled(!value);adapter.notifyDataSetChanged();}
+    private void busy(boolean value) {
+        busy = value;
+        refresh.setEnabled(!value);
+        filter.setEnabled(!value);
+        ViewGroup box = findViewById(R.id.container_taxi_admin);
+        if (value) com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(box, "Cargando taxistas…");
+        else com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(box);
+        adapter.notifyDataSetChanged();
+    }
     private void load() {
         if(busy || !sameSession()) return;
         busy(true);status.setText("Consultando taxistas…");int ticket=++generation;
@@ -96,8 +104,34 @@ public class TaxistasAdminActivity extends AppCompatActivity {
         @Override public void onBindViewHolder(DriverHolder holder,int position) {
             JSONObject row=rows.get(position);boolean active=row.optBoolean("activo");
             String solicitud = row.optString("estadoSolicitud");
-            ((TextView)holder.itemView.findViewById(R.id.tv_taxi_admin_name)).setText((row.optString("nombres")+" "+row.optString("apellidos")).trim());
-            ((TextView)holder.itemView.findViewById(R.id.tv_taxi_admin_details)).setText(row.optString("correo")+"\nSolicitud: "+solicitud+" · "+(active?"Activo":"Inactivo"));
+            String nombre = (row.optString("nombres")+" "+row.optString("apellidos")).trim();
+            ((TextView)holder.itemView.findViewById(R.id.tv_taxi_admin_name)).setText(nombre.isEmpty() ? "Taxista" : nombre);
+            TextView tvIni = holder.itemView.findViewById(R.id.tv_taxi_admin_initials);
+            if (tvIni != null) {
+                String[] partes = nombre.split("\\s+");
+                String ini = nombre.isEmpty() ? "TX"
+                        : (partes.length >= 2 ? ("" + partes[0].charAt(0) + partes[1].charAt(0))
+                        : partes[0].substring(0, Math.min(2, partes[0].length())));
+                tvIni.setText(ini.toUpperCase(Locale.ROOT));
+            }
+            ((TextView)holder.itemView.findViewById(R.id.tv_taxi_admin_details)).setText(row.optString("correo"));
+            TextView badge = holder.itemView.findViewById(R.id.tv_taxi_admin_badge);
+            if (badge != null) {
+                int bgColor, fgColor;
+                String label;
+                if (active) {
+                    label = "Activo"; bgColor = R.color.io_success_bg; fgColor = R.color.io_success_text;
+                } else if ("APROBADO".equals(solicitud)) {
+                    label = "Inactivo"; bgColor = R.color.io_tag_bg; fgColor = R.color.io_text_secondary;
+                } else if ("RECHAZADO".equals(solicitud)) {
+                    label = "Rechazado"; bgColor = R.color.io_danger_bg; fgColor = R.color.io_danger_text;
+                } else {
+                    label = "Pendiente"; bgColor = R.color.io_warning_bg; fgColor = R.color.io_warning_text;
+                }
+                badge.setText(label);
+                badge.setTextColor(getColor(fgColor));
+                badge.setBackgroundTintList(android.content.res.ColorStateList.valueOf(getColor(bgColor)));
+            }
             MaterialButton action=holder.itemView.findViewById(R.id.btn_taxi_admin_toggle);
             boolean canToggle = active || "APROBADO".equals(solicitud);
             if (active) {
@@ -107,7 +141,7 @@ public class TaxistasAdminActivity extends AppCompatActivity {
             } else if ("RECHAZADO".equals(solicitud)) {
                 action.setText("Rechazado (panel web)");
             } else {
-                action.setText("Pendiente: aprobar en web");
+                action.setText("Pendiente · aprobar en web");
             }
             action.setEnabled(!busy && canToggle);
             action.setAlpha(canToggle ? 1.0f : 0.55f);
