@@ -18,7 +18,6 @@ public class CodigoQrTaxiActivity extends TaxiServiceScreen {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         setContentView(R.layout.activity_codigo_qr_taxi);
         ((TextView) findViewById(R.id.tv_title)).setText(R.string.titulo_codigo_viaje);
         findViewById(R.id.iv_back).setOnClickListener(v -> finish());
