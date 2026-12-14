@@ -86,6 +86,7 @@ public final class FirebaseAdminReadRepository {
             case "HOTEL_ADMIN_REMOVED": return "Administrador desvinculado";
             case "USER_ACTIVATED": return "Usuario activado";
             case "USER_DEACTIVATED": return "Usuario desactivado";
+            case "USER_CREATED": return "Administrador registrado";
             default: return "Actividad registrada";
         }
     }

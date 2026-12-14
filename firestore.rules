@@ -133,6 +133,19 @@ service cloud.firestore {
         && data.firstNames.matches("[\\p{L}][\\p{L} '.-]*") && data.lastNames.matches("[\\p{L}][\\p{L} '.-]*")
         && data.name == data.firstNames + ' ' + data.lastNames;
     }
+    function newHotelAdmin(uid) {
+      let data = request.resource.data;
+      return superadmin() && request.auth.uid != uid
+        && data.keys().hasOnly(['uid', 'name', 'email', 'firstNames', 'lastNames', 'documentType',
+          'documentNumber', 'phone', 'role', 'active', 'hotelId', 'createdAt', 'updatedAt', 'updatedByUid'])
+        && data.uid == uid && data.role == 'HOTEL_ADMIN' && data.active == true
+        && data.get('hotelId', null) == null
+        && data.email is string && data.email.size() <= 254 && data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && data.name is string && data.name.size() <= 160
+        && clientNames(data) && clientDocument(data)
+        && data.phone is string && data.phone.matches('[0-9]{9}')
+        && data.createdAt == request.time && auditUpdate(data);
+    }
     function clientEditable(uid) {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       let data = request.resource.data;
@@ -148,6 +161,8 @@ service cloud.firestore {
       allow get: if signedIn() && (request.auth.uid == uid || superadmin());
       allow list: if superadmin();
       // Ningún registro público puede crear roles administrativos ni asignarse hotel.
+      // Solo un superadmin activo registra administradores de hotel, sin hotel asignado.
+      allow create: if newHotelAdmin(uid);
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'firstNames', 'lastNames',
           'documentType', 'documentNumber', 'birthDate', 'phone', 'address', 'photoUrl',
@@ -476,7 +491,7 @@ service cloud.firestore {
         && request.resource.data.entityId.size() > 0 && request.resource.data.entityId.size() <= 128
         && ((request.resource.data.entityType == 'hotels'
           && request.resource.data.action in ['HOTEL_CREATED', 'HOTEL_UPDATED', 'HOTEL_ACTIVATED', 'HOTEL_DEACTIVATED', 'HOTEL_IMPORTED', 'HOTEL_ADMIN_ASSIGNED', 'HOTEL_ADMIN_REMOVED'])
-          || (request.resource.data.entityType == 'users' && request.resource.data.action in ['USER_ACTIVATED', 'USER_DEACTIVATED']))
+          || (request.resource.data.entityType == 'users' && request.resource.data.action in ['USER_ACTIVATED', 'USER_DEACTIVATED', 'USER_CREATED']))
         && getAfter(/databases/$(database)/documents/$(request.resource.data.entityType)/$(request.resource.data.entityId)).data.updatedAt == request.time
         && getAfter(/databases/$(database)/documents/$(request.resource.data.entityType)/$(request.resource.data.entityId)).data.updatedByUid == request.auth.uid;
       allow update, delete: if false;

@@ -45,6 +45,31 @@
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_registrar_admin"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="Registrar administrador de hotel"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="Admin"
+                android:textAllCaps="false"
+                android:textColor="@color/hoteladmin_accent_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/io_info_bg"
+                app:cornerRadius="100dp"
+                app:icon="@drawable/ic_add"
+                app:iconPadding="4dp"
+                app:iconSize="16dp"
+                app:iconTint="@color/hoteladmin_accent_text"
+                app:strokeColor="@color/io_teal"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_manage_taxi_api"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"

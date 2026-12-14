@@ -123,6 +123,9 @@ Lee y responde a los clientes que tienen una reserva activa en el hotel.
 - **Inicio:** resumen general, avisos y acceso a los **logs** (eventos del sistema).
 - **Usuarios:** busca administradores de hotel, taxistas y clientes; **activa o desactiva** cuentas
   (indicando el motivo). Incluye la lista de taxistas de la web, consultada por la API.
+- **Registrar administrador:** en Usuarios, botón **+ Admin**. Ingresa nombres, apellidos,
+  documento, teléfono y correo. El administrador recibe un correo para crear su propia
+  contraseña (nadie más la conoce) y queda sin hotel hasta que lo asignes desde Hoteles.
 - **Hoteles:** registra hoteles (datos, ubicación en el mapa, fotos) y **asigna su administrador**.
 - **Reportes:** reservas por hotel.
 

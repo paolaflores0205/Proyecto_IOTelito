@@ -233,6 +233,12 @@
             android:parentActivityName=".ui.superadmin.SuperadminMainActivity" />
 
         <activity
+            android:name=".ui.superadmin.usuarios.RegistrarAdministradorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".ui.superadmin.SuperadminMainActivity" />
+
+        <activity
             android:name=".ui.superadmin.usuarios.DetalleUsuarioActivity"
             android:exported="false"
             android:parentActivityName=".ui.superadmin.SuperadminMainActivity" />
