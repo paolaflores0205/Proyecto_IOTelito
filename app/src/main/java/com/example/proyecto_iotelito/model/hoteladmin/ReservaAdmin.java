@@ -30,6 +30,9 @@ public class ReservaAdmin implements Serializable {
     // Solo presentes en reservas remotas; los ejemplos locales conservan sus filtros anteriores.
     public java.time.LocalDate fechaEntrada, fechaSalida;
     public int cantidadHabitaciones = 1;
+    /** Habitaciones físicas de la reserva (roomIds) y su código mostrado (roomNumber). */
+    public List<Integer> roomIds = new java.util.ArrayList<>();
+    public String roomNumber;
     public boolean tieneComprobante;
 
     public ReservaAdmin(int id, int hotelId, String huespedNombre, String huespedDoc,

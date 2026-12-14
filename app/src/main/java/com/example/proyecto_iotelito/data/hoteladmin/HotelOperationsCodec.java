@@ -27,6 +27,8 @@ public final class HotelOperationsCodec {
                 status(estado,entrada,salida,today),new ArrayList<>());
         row.fechaEntrada=entrada;row.fechaSalida=salida;
         Object ids=data.get("roomIds");row.cantidadHabitaciones=ids instanceof List?Math.max(1,((List<?>)ids).size()):1;
+        if(ids instanceof List)for(Object roomId:(List<?>)ids)if(roomId instanceof Number)row.roomIds.add(((Number)roomId).intValue());
+        if(data.get("roomNumber") instanceof String)row.roomNumber=(String)data.get("roomNumber");
         return row;
     }
     public static ReservaAdmin.EstadoCheckout status(String estado,LocalDate entrada,LocalDate salida,LocalDate hoy) {

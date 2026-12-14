@@ -20,6 +20,7 @@ public class HotelOperationsCodecTest {
         ReservaAdmin row=decode(booking());assertEquals("Huésped · QA-2001",row.huespedNombre);
         assertEquals(2,row.cantidadHabitaciones);assertEquals(2,row.noches);assertEquals(400.50,row.total(),0.001);
         assertEquals(ReservaAdmin.EstadoCheckout.HOSPEDADO,row.estado);
+        assertEquals(Arrays.asList(101,102),row.roomIds);assertEquals("101 y 102",row.roomNumber);
     }
     @Test public void estadosEnLimitesDeEstadia(){
         LocalDate start=today,end=today.plusDays(2);

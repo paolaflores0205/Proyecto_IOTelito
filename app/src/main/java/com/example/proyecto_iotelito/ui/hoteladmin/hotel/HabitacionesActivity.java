@@ -8,7 +8,12 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import androidx.annotation.Nullable;
+
 import com.example.proyecto_iotelito.data.hoteladmin.FirebaseHotelAdminRepository;
+import com.example.proyecto_iotelito.data.hoteladmin.FirebaseHotelOperations;
+import com.example.proyecto_iotelito.data.hoteladmin.OcupacionHabitaciones;
+import com.example.proyecto_iotelito.model.hoteladmin.ReservaAdmin;
 import com.example.proyecto_iotelito.data.SessionRepository;
 import com.example.proyecto_iotelito.R;
 import com.example.proyecto_iotelito.data.HotelAdminSampleData;
@@ -17,12 +22,15 @@ import com.example.proyecto_iotelito.databinding.ActivityHoteladminHabitacionesB
 import com.example.proyecto_iotelito.model.hoteladmin.Habitacion;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Lista de habitaciones del hotel (adm-habitaciones). Permite editar y eliminar
- * cada una y agregar nuevas mediante el FAB. La lista se refresca en onResume
- * para reflejar los cambios hechos en el formulario.
+ * Lista de habitaciones del hotel (adm-habitaciones), agrupada por tipo y con la
+ * ocupación de hoy según las reservas. Permite editar y eliminar cada una y agregar
+ * nuevas mediante el FAB. La lista se refresca en onResume para reflejar los cambios
+ * hechos en el formulario.
  */
 public class HabitacionesActivity extends AppCompatActivity {
 
@@ -30,6 +38,11 @@ public class HabitacionesActivity extends AppCompatActivity {
     private HabitacionesAdapter adapter;
     private FirebaseHotelAdminRepository remote;
     private boolean remoteReady;
+    /** Últimos datos recibidos; la lista se vuelve a pintar cuando cambia cualquiera de los dos. */
+    private List<Habitacion> habitacionesActuales = new ArrayList<>();
+    /** Reservas del hotel; null mientras cargan o si no se pudieron leer. */
+    @Nullable private List<ReservaAdmin> reservasHotel;
+    private boolean errorReservas;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,7 +75,24 @@ public class HabitacionesActivity extends AppCompatActivity {
                     binding.tvSinHabitaciones.setText(state.error == null ? getString(R.string.hoteladmin_cargando_remoto) : state.error);
                 } else binding.tvSinHabitaciones.setText(R.string.hoteladmin_sin_habitaciones);
             });
+            observarReservas();
         }
+    }
+
+    /** Las reservas del hotel dicen qué habitaciones tienen un huésped hoy. */
+    private void observarReservas() {
+        FirebaseHotelOperations operaciones;
+        try {
+            operaciones = new FirebaseHotelOperations(this);
+        } catch (IllegalStateException sinSesionAdmin) {
+            return; // HotelAdminAccessGuard ya cierra la pantalla en este caso
+        }
+        operaciones.reservations().observe(this, state -> {
+            if (state.loading) return;
+            errorReservas = state.error != null;
+            reservasHotel = errorReservas ? null : new ArrayList<>(state.rows);
+            pintar();
+        });
     }
 
     @Override
@@ -76,10 +106,28 @@ public class HabitacionesActivity extends AppCompatActivity {
     }
 
     private void renderList(List<Habitacion> habitaciones) {
-        binding.tvListado.setText(getResources().getQuantityString(
-                R.plurals.hoteladmin_listado_habitaciones, habitaciones.size(), habitaciones.size()));
+        habitacionesActuales = new ArrayList<>(habitaciones);
+        pintar();
+    }
 
-        adapter.setHabitaciones(habitaciones);
+    private void pintar() {
+        List<Habitacion> habitaciones = habitacionesActuales;
+        Map<Integer, OcupacionHabitaciones.Estado> ocupacion = reservasHotel == null
+                ? null : OcupacionHabitaciones.ocupacion(reservasHotel, habitaciones);
+
+        String listado = getResources().getQuantityString(
+                R.plurals.hoteladmin_listado_habitaciones, habitaciones.size(), habitaciones.size());
+        if (ocupacion != null && !ocupacion.isEmpty() && !habitaciones.isEmpty()) {
+            int conHuesped = 0;
+            for (Habitacion habitacion : habitaciones) if (ocupacion.containsKey(habitacion.id)) conHuesped++;
+            if (conHuesped > 0) listado += " · " + getResources().getQuantityString(
+                    R.plurals.hoteladmin_ocupadas_hoy, conHuesped, conHuesped);
+        } else if (errorReservas && !habitaciones.isEmpty()) {
+            listado += " · " + getString(R.string.hoteladmin_ocupacion_no_disponible);
+        }
+        binding.tvListado.setText(listado);
+
+        adapter.setHabitaciones(habitaciones, ocupacion);
         binding.tvSinHabitaciones.setVisibility(habitaciones.isEmpty() ? View.VISIBLE : View.GONE);
     }
 

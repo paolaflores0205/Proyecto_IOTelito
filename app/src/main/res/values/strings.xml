@@ -799,6 +799,17 @@
     <string name="hoteladmin_habitacion_eliminada">Habitación eliminada</string>
     <string name="hoteladmin_sin_habitaciones">No hay habitaciones registradas.</string>
     <string name="hoteladmin_confirmar_eliminar_hab_msg">¿Seguro que deseas eliminar esta habitación?</string>
+    <string name="hoteladmin_badge_libre">Libre</string>
+    <string name="hoteladmin_badge_deshabilitada">Deshabilitada</string>
+    <string name="hoteladmin_ocupacion_no_disponible">ocupación no disponible</string>
+    <plurals name="hoteladmin_seccion_habitaciones">
+        <item quantity="one">%d habitación</item>
+        <item quantity="other">%d habitaciones</item>
+    </plurals>
+    <plurals name="hoteladmin_ocupadas_hoy">
+        <item quantity="one">%d ocupada hoy</item>
+        <item quantity="other">%d ocupadas hoy</item>
+    </plurals>
     <plurals name="hoteladmin_listado_habitaciones">
         <item quantity="one">Listado (%d habitación)</item>
         <item quantity="other">Listado (%d habitaciones)</item>
