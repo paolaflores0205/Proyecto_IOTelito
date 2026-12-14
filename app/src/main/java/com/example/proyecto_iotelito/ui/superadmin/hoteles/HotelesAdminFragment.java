@@ -50,6 +50,13 @@ public class HotelesAdminFragment extends Fragment {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
             @Override public void afterTextChanged(Editable s) { renderHotels(); }
         });
+        binding.btnToggleHotelFilters.setOnClickListener(v -> {
+            boolean abierto = binding.cardHotelFilters.getVisibility() == View.VISIBLE;
+            binding.cardHotelFilters.setVisibility(abierto ? View.GONE : View.VISIBLE);
+            binding.btnToggleHotelFilters.setStrokeColorResource(abierto ? R.color.io_border : R.color.io_teal);
+            binding.btnToggleHotelFilters.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    requireContext().getColor(abierto ? R.color.white : R.color.io_info_bg)));
+        });
         if (savedInstanceState != null) districtFilter = savedInstanceState.getString("district_filter");
         binding.actvDistrictFilter.setOnItemClickListener((parent, row, position, id) -> {
             districtFilter = position == 0 ? null : parent.getItemAtPosition(position).toString();
@@ -60,6 +67,7 @@ public class HotelesAdminFragment extends Fragment {
                 && "unassigned".equals(getArguments().getString("alert_filter"))) {
             districtFilter = null;
             binding.chipUnassigned.setChecked(true);
+            binding.cardHotelFilters.setVisibility(View.VISIBLE);
         }
         binding.fabAddHotel.setOnClickListener(v -> startActivity(new Intent(requireContext(), FormularioHotelActivity.class)));
         SuperadminViewModel model = new ViewModelProvider(this).get(SuperadminViewModel.class);
@@ -67,6 +75,11 @@ public class HotelesAdminFragment extends Fragment {
             hotels = state.hotels;
             updateDistricts();
             loading = state.loading; syncError = state.error;
+            if (state.loading) {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(binding.containerHotels, "Cargando hoteles…");
+            } else {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(binding.containerHotels);
+            }
             long active = state.hotels.stream().filter(hotel -> hotel.active).count();
             binding.tvHotelsSyncState.setText(state.loading ? "Cargando hoteles…"
                     : state.error == null ? active + " activos · " + (state.hotels.size() - active) + " inactivos" : state.error);

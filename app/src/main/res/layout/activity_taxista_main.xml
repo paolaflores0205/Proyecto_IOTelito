@@ -25,6 +25,7 @@
         app:itemIconTint="@color/nav_item_color"
         app:itemTextColor="@color/nav_item_color"
         app:itemRippleColor="@color/io_teal_light"
+        app:itemActiveIndicatorStyle="@style/Widget.IoTelito.BottomNav.Indicator"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/taxista_bottom_nav_menu"
         app:layout_constraintStart_toStartOf="parent"

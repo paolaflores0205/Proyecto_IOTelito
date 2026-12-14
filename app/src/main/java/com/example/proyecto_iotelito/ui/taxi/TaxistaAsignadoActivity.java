@@ -139,6 +139,14 @@ public class TaxistaAsignadoActivity extends AppCompatActivity {
                 .setVisibility(
                         conductor.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         ((TextView) findViewById(R.id.tv_taxi_conductor)).setText(conductor);
+        TextView tvInit = findViewById(R.id.tv_taxi_conductor_iniciales);
+        if (tvInit != null && !conductor.trim().isEmpty()) {
+            String[] partes = conductor.trim().split("\\s+");
+            String ini = partes.length >= 2
+                    ? ("" + partes[0].charAt(0) + partes[1].charAt(0))
+                    : partes[0].substring(0, Math.min(2, partes[0].length()));
+            tvInit.setText(ini.toUpperCase(java.util.Locale.ROOT));
+        }
         android.view.View btnChat = findViewById(R.id.btn_chatear_conductor);
         btnChat.setVisibility(
                 conductor.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
@@ -151,9 +159,34 @@ public class TaxistaAsignadoActivity extends AppCompatActivity {
                                             .createIntent(this, conductor, null)
                                             .putExtra(TaxiRepository.EXTRA_ID, serviceId)));
         }
+        int serviceId = pedido.optInt("id", getIntent().getIntExtra(TaxiRepository.EXTRA_ID, -1));
+        boolean finalizado = estado == TaxiRepository.Estado.FINALIZADO;
+        boolean calificado = pedido.optBoolean("calificado", false);
+        TextView btnAccionPrincipal = findViewById(R.id.btn_ver_mapa_qr);
+        if (finalizado) {
+            if (calificado) {
+                btnAccionPrincipal.setVisibility(android.view.View.GONE);
+            } else {
+                btnAccionPrincipal.setVisibility(android.view.View.VISIBLE);
+                btnAccionPrincipal.setText(R.string.taxi_api_rating);
+                btnAccionPrincipal.setOnClickListener(
+                        v ->
+                                startActivity(
+                                        new Intent(this, CalificarTaxiActivity.class)
+                                                .putExtra(TaxiRepository.EXTRA_ID, serviceId)));
+            }
+        } else {
+            btnAccionPrincipal.setVisibility(android.view.View.VISIBLE);
+            btnAccionPrincipal.setText(R.string.taxi_ver_mapa_qr);
+            btnAccionPrincipal.setOnClickListener(
+                    v ->
+                            startActivity(
+                                    new Intent(this, SeguimientoTaxiActivity.class)
+                                            .putExtra(TaxiRepository.EXTRA_ID, serviceId)));
+        }
         ((TextView) findViewById(R.id.tv_taxi_aviso))
                 .setText(
-                        estado == TaxiRepository.Estado.FINALIZADO
+                        finalizado
                                 ? R.string.taxi_seguimiento_cerrado
                                 : R.string.taxi_seguimiento_aviso);
         int[] pasos = {

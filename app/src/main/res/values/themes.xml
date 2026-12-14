@@ -3,15 +3,29 @@
     <style name="Base.Theme.Proyecto_IOTelito" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/io_teal</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/io_info_bg</item>
+        <item name="colorOnPrimaryContainer">@color/io_navy</item>
         <item name="colorSecondary">@color/io_text_primary</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/io_info_bg</item>
+        <item name="colorOnSecondaryContainer">@color/io_navy</item>
+        <item name="colorTertiary">@color/hoteladmin_accent_text</item>
+        <item name="colorOnTertiary">@color/white</item>
+        <item name="colorTertiaryContainer">@color/io_info_bg</item>
+        <item name="colorOnTertiaryContainer">@color/io_navy</item>
         <item name="colorSurface">@color/io_surface</item>
         <item name="colorSurfaceVariant">@color/io_surface_variant</item>
-        <item name="colorSurfaceContainer">@color/io_surface</item>
-        <item name="colorSurfaceContainerHigh">@color/io_surface</item>
-        <item name="colorSurfaceContainerHighest">@color/io_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/io_surface</item>
+        <item name="colorSurfaceContainer">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainerHighest">@color/white</item>
         <item name="colorOnSurface">@color/io_text_primary</item>
         <item name="colorOnSurfaceVariant">@color/io_text_secondary</item>
         <item name="colorOutline">@color/io_border</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.IoTelito.AlertDialog</item>
+        <item name="materialCalendarTheme">@style/ThemeOverlay.IoTelito.DatePicker</item>
+        <item name="materialCalendarFullscreenTheme">@style/ThemeOverlay.IoTelito.DatePicker.Fullscreen</item>
         <item name="android:windowBackground">@color/io_background</item>
         <item name="android:statusBarColor">@color/io_background</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -132,5 +146,73 @@
     <style name="TextAppearance.IoTelito.ReservasTab" parent="TextAppearance.MaterialComponents.Button">
         <item name="android:textSize">12sp</item>
         <item name="android:textAllCaps">false</item>
+    </style>
+
+    <!-- Indicador de barra de navegación inferior acorde a la paleta IoTelito -->
+    <style name="Widget.IoTelito.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/io_info_bg</item>
+    </style>
+
+    <!-- Chips de filtro estilizados con paleta IoTelito (sin lila M3) -->
+    <style name="Widget.IoTelito.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/io_chip_bg</item>
+        <item name="chipStrokeColor">@color/io_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">100dp</item>
+        <item name="checkedIconTint">@color/io_teal</item>
+        <item name="android:textColor">@color/io_chip_text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="chipMinHeight">34dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+    </style>
+
+    <!-- Input compacto para barras de búsqueda -->
+    <style name="Widget.IoTelito.Input.Compact" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">
+        <item name="boxBackgroundColor">@color/white</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxStrokeColor">@color/io_teal</item>
+        <item name="hintEnabled">false</item>
+    </style>
+
+    <!-- Diálogos Material3 en blanco puro sin fondo lila -->
+    <style name="ThemeOverlay.IoTelito.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorPrimary">@color/io_teal</item>
+        <item name="colorOnSurface">@color/io_navy</item>
+    </style>
+
+    <!-- Calendarios MaterialDatePicker (modal y rango fullscreen) en paleta IoTelito sin lila -->
+    <style name="ThemeOverlay.IoTelito.DatePicker" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="colorPrimary">@color/io_teal</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/io_info_bg</item>
+        <item name="colorOnPrimaryContainer">@color/io_navy</item>
+        <item name="colorSecondary">@color/io_navy</item>
+        <item name="colorSecondaryContainer">@color/io_info_bg</item>
+        <item name="colorOnSecondaryContainer">@color/io_navy</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainerHighest">@color/white</item>
+        <item name="colorOnSurface">@color/io_navy</item>
+        <item name="colorOnSurfaceVariant">@color/io_text_secondary</item>
+    </style>
+
+    <style name="ThemeOverlay.IoTelito.DatePicker.Fullscreen" parent="ThemeOverlay.Material3.MaterialCalendar.Fullscreen">
+        <item name="colorPrimary">@color/io_teal</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/io_info_bg</item>
+        <item name="colorOnPrimaryContainer">@color/io_navy</item>
+        <item name="colorSecondary">@color/io_navy</item>
+        <item name="colorSecondaryContainer">@color/io_info_bg</item>
+        <item name="colorOnSecondaryContainer">@color/io_navy</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurfaceContainerHighest">@color/white</item>
+        <item name="colorOnSurface">@color/io_navy</item>
+        <item name="colorOnSurfaceVariant">@color/io_text_secondary</item>
     </style>
 </resources>

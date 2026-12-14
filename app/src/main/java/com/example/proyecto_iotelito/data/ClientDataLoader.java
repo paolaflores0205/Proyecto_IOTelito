@@ -10,11 +10,14 @@ import java.util.function.Consumer;
 public final class ClientDataLoader {
     private ClientDataLoader() { }
     public static void hotel(AppCompatActivity activity, int id, Consumer<Hotel> loaded) {
+        com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(activity, "Cargando…");
         ClientLocalTasks.run(activity, activity, () -> HotelCatalogRepository.buscar(activity, id), hotel -> {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(activity);
             if (hotel == null) activity.finish(); else loaded.accept(hotel);
-        });
+        }, () -> com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(activity));
     }
     public static void reserva(AppCompatActivity activity, int id, BiConsumer<Reserva, Hotel> loaded) {
+        com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(activity, "Cargando…");
         ReservaRepository repository = ReservaRepository.getInstance(activity);
         ClientLocalTasks.run(activity, activity, () -> {
             Reserva reserva = repository.buscarPorId(id);
@@ -22,8 +25,9 @@ public final class ClientDataLoader {
             Hotel hotel = HotelCatalogRepository.buscar(activity, reserva.hotelId);
             return hotel == null ? null : new Data(reserva, hotel);
         }, value -> {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(activity);
             if (value == null) activity.finish(); else loaded.accept(value.reserva, value.hotel);
-        });
+        }, () -> com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(activity));
     }
     private static class Data {
         final Reserva reserva;

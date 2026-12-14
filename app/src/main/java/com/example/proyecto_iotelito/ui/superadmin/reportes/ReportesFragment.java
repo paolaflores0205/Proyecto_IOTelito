@@ -99,12 +99,17 @@ public class ReportesFragment extends Fragment {
         List<Reserva> source = new ArrayList<>(reservations);
         ReportCalculator.Result data = ReportCalculator.calculate(hotels, source, checkouts, selectedHotel, period, date);
         boolean ready = reservationsReady && hotelsReady;
+        if (!ready && "Cargando reservas…".equals(remoteStatus)) {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(binding.containerSuperadminReportes, "Cargando reportes…");
+        } else {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(binding.containerSuperadminReportes);
+        }
         binding.tvReportSource.setText((reservationsReady
                 ? getResources().getQuantityString(R.plurals.superadmin_report_bookings, data.bookings, data.bookings) + reservationWarning
                 : remoteStatus) + catalogStatus);
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy", locale);
         binding.tvSelectedRange.setText(data.start.format(formatter) + " — " + data.end.minusDays(1).format(formatter));
-        binding.btnReportDate.setText("Cambiar fecha: " + date.format(formatter));
+        binding.btnReportDate.setText(date.format(formatter));
         binding.tvBookings.setText(ready ? String.valueOf(data.bookings) : "—");
         binding.tvBookingsNote.setText("Incluye canceladas; por fecha de llegada");
         binding.tvCancellations.setText(ready ? String.valueOf(data.cancellations) : "—");
@@ -139,7 +144,11 @@ public class ReportesFragment extends Fragment {
             bar.setMax(1000);
             bar.setProgress((int) Math.round(rank.occupancy * 10));
             bar.setIndicatorColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.io_teal));
-            binding.rankingContainer.addView(bar, new LinearLayout.LayoutParams(-1, 12));
+            bar.setTrackColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.io_border));
+            float density = getResources().getDisplayMetrics().density;
+            bar.setTrackThickness(Math.round(8 * density));
+            bar.setTrackCornerRadius(Math.round(6 * density));
+            binding.rankingContainer.addView(bar, new LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
     }
     @Override public void onSaveInstanceState(@NonNull Bundle out) {

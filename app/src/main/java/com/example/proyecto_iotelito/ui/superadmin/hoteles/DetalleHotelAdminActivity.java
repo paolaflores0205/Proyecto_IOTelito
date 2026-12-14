@@ -44,7 +44,11 @@ public class DetalleHotelAdminActivity extends AppCompatActivity {
             binding.tvHotelName.setText(row.name);
             binding.tvAddress.setText(row.address);
             binding.tvAdmin.setText(row.administrator);
-            binding.tvRooms.setText(row.rooms + "\n" + getString(R.string.superadmin_rooms));
+            boolean asignado = row.hasAdministrator();
+            binding.tvAdminBadge.setText(asignado ? "Asignado" : "Sin asignar");
+            binding.tvAdminBadge.setTextColor(getColor(asignado ? R.color.hoteladmin_accent_text : R.color.io_warning_text));
+            binding.tvAdminBadge.setBackgroundResource(asignado ? R.drawable.bg_info_box_teal : R.drawable.bg_warning_box);
+            binding.tvRooms.setText(String.valueOf(row.rooms));
             binding.photoGallery.show(row.photos, row.imageRes, null);
             binding.tvContactPhone.setText(row.phone.isEmpty() ? "Sin teléfono registrado" : row.phone);
             binding.tvContactEmail.setText(row.email.isEmpty() ? "Sin correo registrado" : row.email);

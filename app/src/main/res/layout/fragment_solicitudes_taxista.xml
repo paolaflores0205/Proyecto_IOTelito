@@ -48,7 +48,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_todas"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/Widget.IoTelito.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
@@ -56,7 +56,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_menos_10_min"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/Widget.IoTelito.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"
@@ -64,7 +64,7 @@
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_mayor_tarifa"
-                style="@style/Widget.Material3.Chip.Filter"
+                style="@style/Widget.IoTelito.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checkable="true"

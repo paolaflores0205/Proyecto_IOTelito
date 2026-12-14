@@ -33,6 +33,7 @@ public class DetalleReservaActivity extends AppCompatActivity {
     private Hotel hotelMostrado;
     private Reserva reservaMostrada;
     private int solicitudTaxi=-1;
+    private boolean taxiFinalizado=false;
     private java.util.List<com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine> serviciosSolicitados =
             java.util.Collections.emptyList();
 
@@ -50,9 +51,19 @@ public class DetalleReservaActivity extends AppCompatActivity {
             startActivity(intent);
         });
         if (reservaId > 0) com.example.proyecto_iotelito.data.taxiapi.TaxiTasks.poll(this, 5000,
-                () -> TaxiRepository.porReserva(this, reservaId),
-                solicitud -> { solicitudTaxi = solicitud; actualizarTaxi(); },
-                error -> { solicitudTaxi = -1; actualizarTaxi(); });
+                () -> TaxiRepository.buscar(this, reservaId),
+                pedido -> {
+                    if (pedido == null) {
+                        solicitudTaxi = -1;
+                        taxiFinalizado = false;
+                    } else {
+                        solicitudTaxi = pedido.optInt("id", reservaId);
+                        String est = pedido.optString("estado");
+                        taxiFinalizado = "FINALIZADO".equals(est) || "CANCELADO".equals(est);
+                    }
+                    actualizarTaxi();
+                },
+                error -> { solicitudTaxi = -1; taxiFinalizado = false; actualizarTaxi(); });
         ReservaRepository.getInstance(this).observarTodas().observe(this,rows->{
             if(hotelMostrado==null)return;
             for(Reserva row:rows)if(row.id==reservaId){pintarReserva(row,hotelMostrado);break;}
@@ -276,7 +287,13 @@ public class DetalleReservaActivity extends AppCompatActivity {
     }
 
     private void actualizarTaxi(){
-        ((TextView)findViewById(R.id.btn_estado_taxi_reserva)).setText(solicitudTaxi>=0?"Seguir mi taxi":reservaMostrada!=null&&com.example.proyecto_iotelito.data.TaxiBenefitPolicy.puedeSolicitar(reservaMostrada,hotelMostrado)?"Solicitar taxi de cortesía":"Mis solicitudes de taxi");
+        TextView btn = findViewById(R.id.btn_estado_taxi_reserva);
+        if (solicitudTaxi >= 0 && taxiFinalizado) {
+            btn.setVisibility(View.GONE);
+            return;
+        }
+        btn.setVisibility(View.VISIBLE);
+        btn.setText(solicitudTaxi>=0?"Seguir mi taxi":reservaMostrada!=null&&com.example.proyecto_iotelito.data.TaxiBenefitPolicy.puedeSolicitar(reservaMostrada,hotelMostrado)?"Solicitar taxi de cortesía":"Mis solicitudes de taxi");
     }
 
     private void pintarImportes(Reserva reserva){

@@ -10,36 +10,46 @@ import java.util.*;
 
 /** Carrusel horizontal compartido por formulario y detalle. La primera foto es la portada. */
 public class HotelGalleryView extends HorizontalScrollView {
-    public HotelGalleryView(Context context, AttributeSet attrs) { super(context, attrs); setFillViewport(true); }
+    public HotelGalleryView(Context context, AttributeSet attrs) {
+        super(context, attrs);
+        setFillViewport(true);
+        setHorizontalScrollBarEnabled(false);
+    }
     public void show(List<String> photos, int fallback, Runnable changed) {
         removeAllViews();
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(4));
+        row.setClipToPadding(false);
         row.setGravity(photos.size() <= 1 ? android.view.Gravity.CENTER_HORIZONTAL : android.view.Gravity.START);
         addView(row, new LayoutParams(-2, -1));
         int count = Math.max(1, photos.size());
         for (int i = 0; i < count; i++) {
             final int index = i;
-            LinearLayout card = new LinearLayout(getContext());
-            card.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(270), -1);
-            params.setMarginEnd(count > 1 ? dp(10) : 0);
-            row.addView(card, params);
+            LinearLayout wrapper = new LinearLayout(getContext());
+            wrapper.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(276), -1);
+            params.setMarginEnd(i < count - 1 ? dp(10) : 0);
+            row.addView(wrapper, params);
+
+            com.google.android.material.card.MaterialCardView frame =
+                    new com.google.android.material.card.MaterialCardView(getContext());
+            frame.setRadius(dp(14));
+            frame.setCardElevation(0);
+            frame.setStrokeWidth(dp(1));
+            frame.setStrokeColor(getContext().getColor(R.color.io_border));
+
             ImageView image = new ImageView(getContext());
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             image.setImageResource(fallback);
             com.example.proyecto_iotelito.data.HotelImageLoader.show(image, photos.isEmpty() ? null : photos.get(i));
             image.setContentDescription("Foto " + (i + 1) + " de " + count);
-            card.addView(image, new LinearLayout.LayoutParams(-1, 0, 1));
-            TextView caption = new TextView(getContext());
-            caption.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-            caption.setText(photos.isEmpty() ? "Sin fotos propias · imagen de ejemplo" : (i == 0 ? "Portada" : "Foto " + (i + 1)) + " · " + count + " fotos");
-            if (!photos.isEmpty() && com.example.proyecto_iotelito.data.SampleHotelGalleries.isIllustrative(photos.get(i))) {
-                caption.append(" · Ilustrativa");
-            }
-            card.addView(caption);
+            frame.addView(image, new FrameLayout.LayoutParams(-1, -1));
+            wrapper.addView(frame, new LinearLayout.LayoutParams(-1, 0, 1));
+
             if (changed != null && !photos.isEmpty()) {
                 LinearLayout actions = new LinearLayout(getContext());
+                actions.setPadding(0, dp(6), 0, 0);
                 MaterialButton cover = new MaterialButton(getContext());
                 cover.setText(i == 0 ? "Portada" : "Usar portada");
                 cover.setEnabled(i != 0);
@@ -49,7 +59,7 @@ public class HotelGalleryView extends HorizontalScrollView {
                 remove.setOnClickListener(v -> { photos.remove(index); changed.run(); });
                 actions.addView(cover, new LinearLayout.LayoutParams(0, -2, 1));
                 actions.addView(remove, new LinearLayout.LayoutParams(0, -2, 1));
-                card.addView(actions);
+                wrapper.addView(actions);
             }
         }
     }

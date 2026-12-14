@@ -1,12 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/io_surface_variant">
-    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" app:title="Gestión de taxistas" app:navigationIcon="@drawable/ic_arrow_back" android:background="@color/white" />
-    <TextView android:id="@+id/tv_taxi_admin_notice" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:textColor="@color/io_text_secondary" android:text="Consulta las solicitudes y administra la habilitación del conductor. La aprobación de documentos se realiza en el panel web." />
-    <com.google.android.material.textfield.TextInputLayout style="@style/Widget.IoTelito.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp" android:hint="Estado de solicitud" app:endIconMode="dropdown_menu">
-        <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/actv_taxi_admin_filter" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="48dp" android:inputType="none" />
-    </com.google.android.material.textfield.TextInputLayout>
-    <com.google.android.material.button.MaterialButton android:id="@+id/btn_taxi_admin_refresh" style="@style/Widget.IoTelito.Button.Outline" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp" android:text="Actualizar lista" />
-    <TextView android:id="@+id/tv_taxi_admin_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:textColor="@color/io_text_secondary" android:accessibilityLiveRegion="polite" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_taxi_admin" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:padding="16dp" android:clipToPadding="false" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/io_background"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/io_navy"
+        app:navigationIcon="@drawable/ic_arrow_back"
+        app:navigationIconTint="@color/white"
+        app:title="Gestión de taxistas"
+        app:titleTextColor="@color/white" />
+
+    <TextView
+        android:id="@+id/tv_taxi_admin_notice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_info_box_teal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp"
+        android:text="Habilita o desactiva conductores aprobados. La revisión documental se realiza en el panel web."
+        android:textColor="@color/io_text_secondary"
+        android:textSize="12sp" />
+
+    <!-- Filtro de estado + botón Actualizar en una sola fila compacta -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="10dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.IoTelito.Input.Compact"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:endIconMode="dropdown_menu">
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/actv_taxi_admin_filter"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:inputType="none"
+                android:paddingStart="12dp"
+                android:paddingEnd="36dp"
+                android:popupBackground="@color/white"
+                android:textSize="13sp"
+                app:dropDownBackgroundTint="@color/white"
+                app:simpleItemSelectedColor="@color/io_info_bg" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_taxi_admin_refresh"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="14dp"
+            android:text="Actualizar"
+            android:textAllCaps="false"
+            android:textColor="@color/hoteladmin_accent_text"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/white"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/io_teal"
+            app:strokeWidth="1dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_taxi_admin_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:textColor="@color/io_text_secondary"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <FrameLayout
+        android:id="@+id/container_taxi_admin"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_taxi_admin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp" />
+    </FrameLayout>
 </LinearLayout>

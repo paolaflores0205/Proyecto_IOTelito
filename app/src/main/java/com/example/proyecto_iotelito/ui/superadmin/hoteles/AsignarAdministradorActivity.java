@@ -47,14 +47,22 @@ public class AsignarAdministradorActivity extends AppCompatActivity {
             if (row != null) {
                 binding.tvHotelName.setText(row.name);
                 binding.tvCurrentAdmin.setText(row.administrator);
+                boolean asignado = row.hasAdministrator();
+                binding.tvCurrentAdminBadge.setText(asignado ? "Asignado" : "Sin asignar");
+                binding.tvCurrentAdminBadge.setTextColor(getColor(asignado ? R.color.hoteladmin_accent_text : R.color.io_warning_text));
+                binding.tvCurrentAdminBadge.setBackgroundResource(asignado ? R.drawable.bg_info_box_teal : R.drawable.bg_warning_box);
             }
             updateButton();
             renderAdmins();
         });
         model.users().observe(this, rows -> { users = rows; renderAdmins(); });
-        model.usersState().observe(this, state -> binding.tvAssignmentState.setText(state.loading
-                ? "Cargando administradores…" : state.error == null
-                ? "Solo administradores activos sin otro hotel asignado." : state.error));
+        model.usersState().observe(this, state -> {
+            if (state.loading) com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(this, "Cargando administradores…");
+            else com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(this);
+            binding.tvAssignmentState.setText(state.loading
+                    ? "Cargando administradores…" : state.error == null
+                    ? "Solo administradores activos sin otro hotel asignado." : state.error);
+        });
         model.hotelsState().observe(this, state -> {
             if (state.error != null) binding.tvAssignmentState.setText(state.error);
         });
@@ -90,23 +98,45 @@ public class AsignarAdministradorActivity extends AppCompatActivity {
         radioUserIds.clear();
         String query = binding.etSearch.getText().toString().trim().toLowerCase(Locale.ROOT);
         boolean selectedVisible = false;
+        float d = getResources().getDisplayMetrics().density;
+        int padH = Math.round(10 * d);
+        int padV = Math.round(12 * d);
+        int count = 0;
         for (AdminUser user : users) {
             if (!user.active || user.uid == null || !"Administrador".equals(user.role)) continue;
             if (user.hotelId != null && (hotel == null || user.hotelId != hotel.id)) continue;
             if (!(user.name + " " + user.email + " " + user.document).toLowerCase(Locale.ROOT).contains(query)) continue;
+            if (count > 0) {
+                View divider = new View(this);
+                divider.setBackgroundColor(getColor(R.color.io_divider));
+                binding.radioGroupAdmins.addView(divider, new android.widget.RadioGroup.LayoutParams(
+                        android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(1 * d))));
+            }
             MaterialRadioButton radio = new MaterialRadioButton(this);
             radio.setId(View.generateViewId());
             boolean isCurrent = hotel != null && user.uid.equals(hotel.administratorUid);
-            radio.setText(user.name + (isCurrent ? " (Actual)" : "") + "\n" + user.email + " · " + user.document);
-            int padding = (int) (12 * getResources().getDisplayMetrics().density);
-            radio.setPadding(padding, padding, padding, padding);
+            String line1 = user.name + (isCurrent ? " · Actual" : "");
+            String line2 = user.email;
+            android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(line1 + "\n" + line2);
+            sb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, line1.length(), 0);
+            sb.setSpan(new android.text.style.ForegroundColorSpan(getColor(R.color.io_navy)), 0, line1.length(), 0);
+            sb.setSpan(new android.text.style.ForegroundColorSpan(getColor(R.color.io_text_secondary)),
+                    line1.length() + 1, sb.length(), 0);
+            sb.setSpan(new android.text.style.RelativeSizeSpan(0.86f), line1.length() + 1, sb.length(), 0);
+            radio.setText(sb);
+            radio.setTextSize(14f);
+            radio.setButtonTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.io_teal)));
+            radio.setPadding(padH, padV, padH, padV);
             radioUserIds.put(radio.getId(), user.uid);
-            binding.radioGroupAdmins.addView(radio);
+            binding.radioGroupAdmins.addView(radio, new android.widget.RadioGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
             if (user.uid.equals(selectedUserUid)) {
                 binding.radioGroupAdmins.check(radio.getId());
                 selectedVisible = true;
             }
+            count++;
         }
+        binding.cardAdminsList.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
         if (!selectedVisible && !users.isEmpty()) selectedUserUid = null;
         binding.radioGroupAdmins.setOnCheckedChangeListener((group, checkedId) -> {
             selectedUserUid = radioUserIds.get(checkedId);

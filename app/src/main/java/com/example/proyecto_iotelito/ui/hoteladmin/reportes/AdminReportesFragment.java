@@ -76,10 +76,7 @@ public class AdminReportesFragment extends Fragment {
         binding.deltaReservas.setText("Llegadas del período");
         binding.deltaOcupacion.setText("Estimada con inventario actual");
         binding.graphTitle.setText("Importes de cierres por tramo del período");
-        binding.tvVerDetalle.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Datos del reporte")
-                .setMessage("Importes: comprobantes de checkout registrados en el período, no pagos bancarios.\nReservas: llegadas del período.\nOcupación estimada: noches reservadas / habitaciones actuales × días.\nServicios vendidos: los que el hotel marcó como consumidos al cobrar cada checkout, ordenados de menor a mayor ingreso.\nHorarios de Lima.")
-                .setPositiveButton("Entendido", null).show());
+        binding.tvVerDetalle.setOnClickListener(v -> mostrarDetalleDialog());
         binding.chipGroupPeriodo.setOnCheckedStateChangeListener((group, ids) -> renderRemote());
         binding.ivMesPrev.setOnClickListener(v -> move(-1));
         binding.ivMesNext.setOnClickListener(v -> move(1));
@@ -114,11 +111,17 @@ public class AdminReportesFragment extends Fragment {
         binding.tvServicios.setText("—");
         binding.deltaServicios.setText(ready ? "" : "Consultando…");
         if (!ready) {
+            if (error == null) {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(binding.containerReportes, "Cargando reporte…");
+            } else {
+                com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(binding.containerReportes);
+            }
             binding.tvIngresos.setText("—"); binding.tvReservas.setText("—"); binding.tvOcupacion.setText("—");
             pintarRemoteBarras(new double[4]);
             binding.tvGraphEmpty.setText(error != null ? R.string.hoteladmin_graph_unavailable : R.string.hoteladmin_graph_loading);
             return;
         }
+        com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(binding.containerReportes);
         com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.Report r =
                 com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.report(bookings,receipts,rooms,date,kind);
         binding.tvIngresos.setText(String.format(Locale.US,"S/ %,.2f",r.income));
@@ -182,6 +185,22 @@ public class AdminReportesFragment extends Fragment {
         binding.graphLabels.setVisibility(hasIncome ? View.VISIBLE : View.GONE);
         binding.tvGraphEmpty.setVisibility(hasIncome ? View.GONE : View.VISIBLE);
         binding.tvGraphEmpty.setText(R.string.hoteladmin_graph_empty);
+    }
+
+    private void mostrarDetalleDialog() {
+        View view = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_hoteladmin_reporte_detalle, null);
+        ((android.widget.TextView) view.findViewById(R.id.tv_dialog_periodo))
+                .setText(binding.tvMes.getText() + " · Horario de Lima");
+        ((android.widget.TextView) view.findViewById(R.id.tv_dialog_ingresos)).setText(binding.tvIngresos.getText());
+        ((android.widget.TextView) view.findViewById(R.id.tv_dialog_reservas)).setText(binding.tvReservas.getText());
+        ((android.widget.TextView) view.findViewById(R.id.tv_dialog_ocupacion)).setText(binding.tvOcupacion.getText());
+        ((android.widget.TextView) view.findViewById(R.id.tv_dialog_servicios)).setText(binding.tvServicios.getText());
+        androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setView(view)
+                .create();
+        view.findViewById(R.id.btn_dialog_cerrar).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
     }
 
     private void avisoDemo() {

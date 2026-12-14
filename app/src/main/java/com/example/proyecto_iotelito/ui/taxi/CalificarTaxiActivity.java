@@ -85,9 +85,21 @@ public class CalificarTaxiActivity extends TaxiServiceScreen {
         }
         boolean finalizado = "FINALIZADO".equals(s.optString("estado"));
         boolean rated = !s.isNull("calificacion");
-        findViewById(R.id.btn_enviar_calificacion).setEnabled(finalizado && !rated && !sending);
+        android.view.View btnEnviar = findViewById(R.id.btn_enviar_calificacion);
+        btnEnviar.setEnabled(finalizado && !rated && !sending);
+        btnEnviar.setVisibility(rated ? android.view.View.GONE : android.view.View.VISIBLE);
+        android.widget.EditText etComentario = findViewById(R.id.et_comentarios_taxi);
+        etComentario.setEnabled(finalizado && !rated);
+        for (ImageView estrella : estrellas) {
+            estrella.setClickable(finalizado && !rated);
+        }
         if (rated) {
-            calificacion = s.optJSONObject("calificacion").optInt("puntuacion");
+            org.json.JSONObject califObj = s.optJSONObject("calificacion");
+            calificacion = califObj == null ? 0 : califObj.optInt("puntuacion");
+            String comentarioGuardado = califObj == null ? "" : califObj.optString("comentario", "");
+            if (!comentarioGuardado.isEmpty() && etComentario.getText().toString().isEmpty()) {
+                etComentario.setText(comentarioGuardado);
+            }
             actualizarEstrellas();
             TaxiUi.status(this, "Ya calificaste este servicio.");
         } else if (!finalizado)

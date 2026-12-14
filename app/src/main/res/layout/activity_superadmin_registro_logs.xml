@@ -6,9 +6,9 @@
         <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_search" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text"  android:maxLength="500" />
     </com.google.android.material.textfield.TextInputLayout>
     <com.google.android.material.chip.ChipGroup android:id="@+id/chip_group_type" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="16dp" app:singleSelection="true">
-        <com.google.android.material.chip.Chip android:id="@+id/chip_all" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:checked="true" android:text="@string/superadmin_all" />
-        <com.google.android.material.chip.Chip android:id="@+id/chip_alert" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/superadmin_alerts" />
-        <com.google.android.material.chip.Chip android:id="@+id/chip_system" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/superadmin_systems" />
+        <com.google.android.material.chip.Chip android:id="@+id/chip_all" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:checked="true" android:text="@string/superadmin_all" />
+        <com.google.android.material.chip.Chip android:id="@+id/chip_alert" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/superadmin_alerts" />
+        <com.google.android.material.chip.Chip android:id="@+id/chip_system" style="@style/Widget.IoTelito.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checkable="true" android:text="@string/superadmin_systems" />
     </com.google.android.material.chip.ChipGroup>
     <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:id="@+id/log_list_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp" />

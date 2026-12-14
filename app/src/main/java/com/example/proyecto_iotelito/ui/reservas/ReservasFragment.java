@@ -74,6 +74,7 @@ public class ReservasFragment extends Fragment {
         vincularReservas();
         reservaRepository.observarError().observe(getViewLifecycleOwner(), error -> {
             errorCarga = error;
+            if (error != null) com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(getActivity());
             if (tabLayout != null) renderReservas(tabLayout.getSelectedTabPosition());
         });
         com.example.proyecto_iotelito.data.HotelCatalogRepository.observar(requireContext())
@@ -154,7 +155,11 @@ public class ReservasFragment extends Fragment {
         observedUid = uid;
         reservas = new ArrayList<>();
         reservasSource = reservaRepository.observarTodas();
+        if (uid != null) {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.mostrar(getActivity(), "Cargando reservas…");
+        }
         reservasSource.observe(getViewLifecycleOwner(), rows -> {
+            com.example.proyecto_iotelito.ui.common.LoadingOverlay.ocultar(getActivity());
             reservas = rows;
             configurarTabs();
             renderReservas(tabLayout.getSelectedTabPosition());
