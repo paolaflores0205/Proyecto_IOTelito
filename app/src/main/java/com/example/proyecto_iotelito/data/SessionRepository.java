@@ -89,6 +89,7 @@ public final class SessionRepository {
         if (firebaseUser != null) com.example.proyecto_iotelito.ui.taxista.TaxistaNotificaciones
                 .cancelarSesion(context, firebaseUser.getEmail());
         com.example.proyecto_iotelito.notification.ClienteNotificationManager.cancelSession(context);
+        com.example.proyecto_iotelito.notification.ChatAlerts.cerrarSesion(context);
         stopWatching();
         current = null;
         TaxistaAuthRepository.olvidar(context);

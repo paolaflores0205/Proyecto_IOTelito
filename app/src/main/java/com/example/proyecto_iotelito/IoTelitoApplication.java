@@ -28,6 +28,7 @@ public class IoTelitoApplication extends Application implements Application.Acti
         PerfilRepository.aplicarEnMemoria(PerfilRepository.cargar(this));
         ClienteNotificationManager.crearCanal(this);
         registerActivityLifecycleCallbacks(this);
+        com.example.proyecto_iotelito.notification.ChatAlerts.install(this);
     }
 
     @Override

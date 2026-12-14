@@ -203,6 +203,22 @@ public class AdminChatActivity extends AppCompatActivity {
                 .show();
     }
 
+    private String chatClave() {
+        return com.example.proyecto_iotelito.notification.ChatAlerts.hotel(getIntent().getIntExtra(EXTRA_CONVERSACION_ID, -1));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        com.example.proyecto_iotelito.notification.ChatAlerts.abrir(this, chatClave());
+    }
+
+    @Override
+    protected void onPause() {
+        com.example.proyecto_iotelito.notification.ChatAlerts.cerrar(chatClave());
+        super.onPause();
+    }
+
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }

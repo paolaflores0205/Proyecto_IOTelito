@@ -225,6 +225,23 @@ public class ChatPasajeroTaxistaActivity extends AppCompatActivity {
         scrollMensajes.post(() -> scrollMensajes.fullScroll(View.FOCUS_DOWN));
     }
 
+    private String chatClave() {
+        return com.example.proyecto_iotelito.notification.ChatAlerts.taxi(getIntent().getIntExtra(com.example.proyecto_iotelito.data.TaxiRepository.EXTRA_ID,
+                getIntent().getIntExtra(TaxistaFlujo.ID, 0)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        com.example.proyecto_iotelito.notification.ChatAlerts.abrir(this, chatClave());
+    }
+
+    @Override
+    protected void onPause() {
+        com.example.proyecto_iotelito.notification.ChatAlerts.cerrar(chatClave());
+        super.onPause();
+    }
+
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }

@@ -36,6 +36,10 @@ public class MainActivity extends AppCompatActivity {
     private Fragment perfilFragment;
     private Fragment activeFragment;
 
+    /** Sin este permiso no aparecen los avisos de mensajes del hotel ni del taxista. */
+    private final androidx.activity.result.ActivityResultLauncher<String> permisoNotificaciones =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestPermission(), granted -> { });
+
     private interface FragmentFactory {
         Fragment create();
     }
@@ -51,6 +55,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         setContentView(R.layout.activity_main);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && savedInstanceState == null
+                && !com.example.proyecto_iotelito.notification.ClienteNotificationManager.tienePermiso(this)) {
+            permisoNotificaciones.launch(android.Manifest.permission.POST_NOTIFICATIONS);
+        }
 
         FragmentManager fm = getSupportFragmentManager();
         explorarFragment = findOrCreate(fm, TAG_EXPLORAR, ExplorarFragment::new);
