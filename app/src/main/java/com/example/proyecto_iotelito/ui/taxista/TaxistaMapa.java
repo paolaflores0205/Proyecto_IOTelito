@@ -79,9 +79,13 @@ final class TaxistaMapa implements DefaultLifecycleObserver {
                      @Nullable TextView resumen) {
         if (mapa == null) return;
         if (resumen != null) {
-            resumen.setText(R.string.mapa_ruta_calculando);
+            boolean sinPermisoGps = alHotel && !TaxistaLocationService.permiso(mapa.activity);
+            resumen.setText(sinPermisoGps
+                    ? "Activa el GPS para calcular la ruta al hotel"
+                    : mapa.activity.getString(R.string.mapa_ruta_calculando));
             int formato = alHotel ? R.string.mapa_ruta_al_hotel : R.string.mapa_ruta_al_aeropuerto;
-            mapa.ruta.alResumen(texto -> resumen.setText(mapa.activity.getString(formato, texto)));
+            mapa.ruta.alResumen(texto -> resumen.setText(
+                    texto.startsWith("Esperando") ? texto : mapa.activity.getString(formato, texto)));
         }
         mapa.ruta.haciaHotel(alHotel);
         mapa.ruta.lugares(viaje.hotelId, viaje.aeropuertoCodigo, viaje.destino);
@@ -112,7 +116,14 @@ final class TaxistaMapa implements DefaultLifecycleObserver {
         mapa.onResume();
         if (!TaxistaLocationService.permiso(activity)) return;
         ubicacion.getLastLocation().addOnSuccessListener(activity, ultima -> {
-            if (ultima != null) mostrar(ultima);
+            if (ultima != null) {
+                mostrar(ultima);
+            } else {
+                ubicacion.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+                        .addOnSuccessListener(activity, actual -> {
+                            if (actual != null) mostrar(actual);
+                        });
+            }
         });
         ubicacion.requestLocationUpdates(
                 new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, INTERVALO_MS).build(),

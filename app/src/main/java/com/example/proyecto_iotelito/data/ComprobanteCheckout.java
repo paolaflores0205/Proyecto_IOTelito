@@ -44,7 +44,8 @@ public final class ComprobanteCheckout {
         for (com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine linea : lineasServicios)
             texto.append(linea.name).append(" × ").append(linea.quantity)
                     .append(String.format(java.util.Locale.US, ": S/ %,.2f", linea.amount())).append('\n');
-        if (extra > 0) texto.append("Cargo adicional — Motivo: ").append(motivo).append('\n').append("Observación: ").append(observacion);
+        if (extra > 0) texto.append(String.format(java.util.Locale.US, "Cargo por daños: S/ %,.2f", extra))
+                .append(" — Motivo: ").append(motivo).append('\n').append("Observación: ").append(observacion);
         String resultado = texto.toString().trim();
         return resultado.isEmpty() ? "Sin cargos adicionales." : resultado;
     }

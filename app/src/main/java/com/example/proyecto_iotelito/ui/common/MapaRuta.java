@@ -118,6 +118,13 @@ public final class MapaRuta {
         if (destino == null || desde == null) {
             linea.setVisible(false);
             encuadrar(null);
+            if (alHotel && taxi == null && hotel != null && !encuadrado) {
+                mapa.getController().setCenter(hotel);
+                encuadrado = true;
+            }
+            if (alHotel && taxi == null && alResumen != null && ultimoResumen == null) {
+                alResumen.accept("Esperando ubicación GPS");
+            }
             mapa.invalidate();
             return;
         }
@@ -129,6 +136,11 @@ public final class MapaRuta {
         ultimoDesde = new double[] {desde.getLatitude(), desde.getLongitude()};
         ultimoDestino = destino;
         ultimoMs = ahora;
+        // Dibuja vista previa instantánea mientras OSRM responde con calles reales.
+        if (!mismoDestino || ultimoResumen == null) {
+            dibujar(RutaTaxi.recta(desde.getLatitude(), desde.getLongitude(),
+                    destino.getLatitude(), destino.getLongitude()), destino);
+        }
         hilo.execute(() -> {
             RutaTaxi.Ruta ruta = RutaTaxi.calcular(desde.getLatitude(), desde.getLongitude(),
                     destino.getLatitude(), destino.getLongitude());

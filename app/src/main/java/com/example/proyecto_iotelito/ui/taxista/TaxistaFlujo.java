@@ -84,6 +84,45 @@ final class TaxistaFlujo {
         View chat = row.findViewById(R.id.iv_chat);
         chat.setOnClickListener(v -> a.startActivity(
                 ChatPasajeroTaxistaActivity.createIntent(a, e.nombre, e.iniciales).putExtra(ID, e.id)));
+        boolean activo = "ASIGNADO".equals(e.estado) || "EN_CAMINO".equals(e.estado) || "EN_TRASLADO".equals(e.estado);
+        if (activo && com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null) {
+            observarMensajesPasajero(a, e);
+        }
+    }
+    private static void observarMensajesPasajero(AppCompatActivity a, ServicioConductorEntity e) {
+        com.example.proyecto_iotelito.data.taxiapi.TaxiApi api;
+        try {
+            api = com.example.proyecto_iotelito.data.taxiapi.TaxiApis.get(a);
+        } catch (RuntimeException ignored) {
+            return;
+        }
+        SharedPreferences prefs = a.getSharedPreferences("taxista_chat_leido", Context.MODE_PRIVATE);
+        String key = "srv_" + e.id;
+        com.example.proyecto_iotelito.data.taxiapi.TaxiTasks.poll(a, 4000, () -> api.mensajes(e.id), chat -> {
+            org.json.JSONArray mensajes = chat.optJSONArray("mensajes");
+            if (mensajes == null || mensajes.length() == 0) return;
+            long visto = prefs.getLong(key, -1L);
+            long maxId = visto;
+            String ultimoTexto = null;
+            for (int i = 0; i < mensajes.length(); i++) {
+                org.json.JSONObject m = mensajes.optJSONObject(i);
+                if (m == null) continue;
+                long id = m.optLong("id", 0L);
+                if (id > maxId) {
+                    maxId = id;
+                    if (!m.optBoolean("mio")) {
+                        ultimoTexto = m.optString("texto", "").trim();
+                    }
+                }
+            }
+            if (maxId > visto) {
+                prefs.edit().putLong(key, maxId).apply();
+                if (ultimoTexto != null && !ultimoTexto.isEmpty()) {
+                    TaxistaNotificaciones.notificarMensaje(a, e.id, e.nombre, e.iniciales, ultimoTexto);
+                    Toast.makeText(a, "Mensaje de " + e.nombre + ": " + ultimoTexto, Toast.LENGTH_LONG).show();
+                }
+            }
+        }, err -> { });
     }
     static void avanzar(AppCompatActivity a,TaxistaViewModel vm,int button,int id,EstadoServicio estado,Class<?> siguiente) {
         View btn=a.findViewById(button); btn.setOnClickListener(v->{

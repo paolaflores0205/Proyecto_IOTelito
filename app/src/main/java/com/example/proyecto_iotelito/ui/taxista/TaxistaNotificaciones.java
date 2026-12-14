@@ -12,10 +12,36 @@ import com.example.proyecto_iotelito.data.taxista.local.AvisoConductorEntity;
 /** Clase 8.1: canal, permiso, Builder y PendingIntent con ID del servicio. */
 public final class TaxistaNotificaciones {
     public static final String CHANNEL="taxista_servicios";
+    public static final String CHANNEL_CHAT="taxista_mensajes";
     public static void canal(Context c) {
+        NotificationManager manager = c.getSystemService(NotificationManager.class);
         NotificationChannel canal=new NotificationChannel(CHANNEL,c.getString(R.string.taxista_local_canal),NotificationManager.IMPORTANCE_DEFAULT);
         canal.setDescription(c.getString(R.string.taxista_local_canal_desc));
-        c.getSystemService(NotificationManager.class).createNotificationChannel(canal);
+        manager.createNotificationChannel(canal);
+        NotificationChannel chat = new NotificationChannel(CHANNEL_CHAT, "Mensajes del pasajero", NotificationManager.IMPORTANCE_HIGH);
+        chat.setDescription("Avisos cuando el pasajero envía un mensaje durante el traslado");
+        manager.createNotificationChannel(chat);
+    }
+    public static void notificarMensaje(Context c, int servicioId, String pasajero, String iniciales, String texto) {
+        canal(c);
+        NotificationManager manager = c.getSystemService(NotificationManager.class);
+        if (!permiso(c) || !NotificationManagerCompat.from(c).areNotificationsEnabled()) return;
+        Intent i = ChatPasajeroTaxistaActivity.createIntent(c, pasajero, iniciales)
+                .putExtra(com.example.proyecto_iotelito.data.TaxiRepository.EXTRA_ID, servicioId)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent p = PendingIntent.getActivity(c, ("chat_" + servicioId).hashCode(), i,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        try {
+            manager.notify("taxista:chat:" + servicioId, servicioId, new NotificationCompat.Builder(c, CHANNEL_CHAT)
+                    .setSmallIcon(R.drawable.ic_notifications)
+                    .setContentTitle("Mensaje de " + pasajero)
+                    .setContentText(texto)
+                    .setStyle(new NotificationCompat.BigTextStyle().bigText(texto))
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setContentIntent(p)
+                    .setAutoCancel(true)
+                    .build());
+        } catch (SecurityException ignored) { }
     }
     public static boolean permiso(Context c) {
         return ContextCompat.checkSelfPermission(c,Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED;

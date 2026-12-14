@@ -92,6 +92,8 @@
                     <include layout="@layout/item_summary_row" android:id="@+id/row_fechas" android:layout_marginTop="6dp" />
                     <include layout="@layout/item_summary_row" android:id="@+id/row_tarjeta" android:layout_marginTop="6dp" />
                     <include layout="@layout/item_summary_row" android:id="@+id/row_base_checkout" android:layout_marginTop="6dp" />
+                    <include layout="@layout/item_summary_row" android:id="@+id/row_servicios_checkout" android:layout_marginTop="6dp" android:visibility="gone" />
+                    <include layout="@layout/item_summary_row" android:id="@+id/row_danos_checkout" android:layout_marginTop="6dp" android:visibility="gone" />
                     <include layout="@layout/item_summary_row" android:id="@+id/row_valoracion_checkout" android:layout_marginTop="6dp" />
                     <include layout="@layout/item_summary_row" android:id="@+id/row_observaciones_checkout" android:layout_marginTop="6dp" />
 
@@ -180,6 +182,7 @@
             </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
+                android:id="@+id/box_info_comprobante"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -207,9 +210,18 @@
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_descargar_pdf"
+                style="@style/Widget.IoTelito.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
+                android:text="Descargar comprobante PDF"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_taxi_checkout" style="@style/Widget.IoTelito.Button.Outline"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:minHeight="48dp" android:layout_marginTop="16dp"
+                android:minHeight="48dp" android:layout_marginTop="10dp"
                 android:text="Taxi al aeropuerto" android:visibility="gone" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_reintentar_cobro" style="@style/Widget.IoTelito.Button.Outline"

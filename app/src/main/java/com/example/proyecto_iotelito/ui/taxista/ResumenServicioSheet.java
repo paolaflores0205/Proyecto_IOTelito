@@ -70,8 +70,8 @@ public class ResumenServicioSheet extends BottomSheetDialogFragment {
         fila(binding.rowDestino, R.string.taxi_label_destino, servicio.destino);
 
         boolean cancelado = servicio.fueCancelado();
-        binding.rowDistancia.getRoot().setVisibility(cancelado ? View.GONE : View.VISIBLE);
-        binding.rowTiempo.getRoot().setVisibility(cancelado ? View.GONE : View.VISIBLE);
+        binding.rowDistancia.getRoot().setVisibility(View.GONE);
+        binding.rowTiempo.getRoot().setVisibility(View.GONE);
         binding.rowTarifa.getRoot().setVisibility(cancelado ? View.GONE : View.VISIBLE);
         binding.rowPagadoPor.getRoot().setVisibility(cancelado ? View.GONE : View.VISIBLE);
         binding.rowMotivo.getRoot().setVisibility(cancelado ? View.VISIBLE : View.GONE);
@@ -79,8 +79,6 @@ public class ResumenServicioSheet extends BottomSheetDialogFragment {
         if (cancelado) {
             fila(binding.rowMotivo, R.string.taxi_label_motivo, servicio.motivoCancelacion);
         } else {
-            fila(binding.rowDistancia, R.string.label_distancia, valor(servicio.distancia));
-            fila(binding.rowTiempo, R.string.label_tiempo, valor(servicio.duracion));
             fila(binding.rowTarifa, R.string.taxi_label_tarifa,
                     e.cliente?getString(R.string.taxista_local_sin_tarifa):getString(R.string.taxi_tarifa_monto, servicio.monto));
             fila(binding.rowPagadoPor, R.string.taxi_label_pagado_por, getString(R.string.taxi_valor_hotel));

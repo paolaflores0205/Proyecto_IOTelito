@@ -43,11 +43,18 @@ public class CodigoQrTaxiActivity extends TaxiServiceScreen {
                                 + "\n"
                                 + s.optJSONObject("aeropuerto").optString("nombre"));
         if (done) {
-            ((ImageView) findViewById(R.id.taxi_qr_image)).setImageDrawable(null);
+            findViewById(R.id.tv_qr_desc).setVisibility(View.GONE);
+            ImageView qrView = findViewById(R.id.taxi_qr_image);
+            qrView.setImageDrawable(null);
+            qrView.setVisibility(View.GONE);
+            findViewById(R.id.panel_viaje_finalizado).setVisibility(View.VISIBLE);
             mostrarCodigo(null);
             shown = false;
             return;
         }
+        findViewById(R.id.tv_qr_desc).setVisibility(View.VISIBLE);
+        findViewById(R.id.taxi_qr_image).setVisibility(View.VISIBLE);
+        findViewById(R.id.panel_viaje_finalizado).setVisibility(View.GONE);
         if (!loading && !shown) {
             loading = true;
             TaxiTasks.run(

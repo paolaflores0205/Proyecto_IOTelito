@@ -99,7 +99,7 @@ public final class RutaTaxi {
         }
     }
 
-    static Ruta recta(double latDesde, double lngDesde, double latHasta, double lngHasta) {
+    public static Ruta recta(double latDesde, double lngDesde, double latHasta, double lngHasta) {
         List<double[]> puntos = new ArrayList<>();
         puntos.add(new double[] {latDesde, lngDesde});
         puntos.add(new double[] {latHasta, lngHasta});
@@ -107,14 +107,17 @@ public final class RutaTaxi {
         return new Ruta(puntos, metros, metros / (KMH_ESTIMADO * 1000 / 3600), false);
     }
 
-    /** Pide la ruta a OSRM (máximo ~8 s); si falla, devuelve la línea recta. */
+    /** Pide la ruta a OSRM (máximo ~5 s); si supera 150 km o falla, devuelve la línea recta al instante. */
     @WorkerThread
     public static Ruta calcular(double latDesde, double lngDesde, double latHasta, double lngHasta) {
+        if (metros(latDesde, lngDesde, latHasta, lngHasta) > 150_000) {
+            return recta(latDesde, lngDesde, latHasta, lngHasta);
+        }
         HttpURLConnection conexion = null;
         try {
             conexion = (HttpURLConnection) new URL(url(latDesde, lngDesde, latHasta, lngHasta)).openConnection();
-            conexion.setConnectTimeout(4000);
-            conexion.setReadTimeout(4000);
+            conexion.setConnectTimeout(2500);
+            conexion.setReadTimeout(3000);
             conexion.setRequestProperty("User-Agent", "IoTelito (Android)");
             if (conexion.getResponseCode() == 200) {
                 try (InputStream in = conexion.getInputStream()) {

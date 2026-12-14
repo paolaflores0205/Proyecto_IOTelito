@@ -2,8 +2,53 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/io_background">
     <include android:id="@+id/sub_header" layout="@layout/item_sub_header"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:padding="20dp">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:text="@string/taxi_api_qr_desc" android:textColor="@color/io_navy" android:textSize="14sp"/>
+        <TextView android:id="@+id/tv_qr_desc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:text="@string/taxi_api_qr_desc" android:textColor="@color/io_navy" android:textSize="14sp"/>
         <ImageView android:id="@+id/taxi_qr_image" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:padding="12dp" android:contentDescription="@string/taxi_api_qr" android:scaleType="fitCenter" android:background="@color/white"/>
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/panel_viaje_finalizado"
+            style="@style/Widget.IoTelito.Card"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone"
+            app:strokeColor="@color/io_divider"
+            app:strokeWidth="1dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="24dp">
+                <FrameLayout
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:background="@drawable/bg_circle_teal_light">
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_check_circle"
+                        app:tint="@color/io_teal"
+                        android:contentDescription="@null"/>
+                </FrameLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="¡Viaje finalizado!"
+                    android:textColor="@color/io_navy"
+                    android:textSize="20sp"
+                    android:textStyle="bold"/>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="Tu código QR fue validado y el traslado al aeropuerto concluyó correctamente. Ahora puedes calificar a tu conductor."
+                    android:textColor="@color/io_text_secondary"
+                    android:textSize="13sp"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
         <!-- Código del QR en texto: respaldo si la cámara del taxista no puede escanearlo. -->
         <TextView android:id="@+id/taxi_qr_codigo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:fontFamily="monospace" android:textStyle="bold" android:textSize="17sp" android:textColor="@color/io_navy" android:textIsSelectable="true" android:visibility="gone"/>
         <TextView android:id="@+id/taxi_qr_details" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="16dp" android:textColor="@color/io_navy" android:textSize="14sp"/>

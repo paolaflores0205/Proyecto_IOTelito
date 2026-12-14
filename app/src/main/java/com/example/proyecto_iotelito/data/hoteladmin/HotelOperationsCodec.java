@@ -21,7 +21,7 @@ public final class HotelOperationsCodec {
         String codigo=String.valueOf(data.get("codigo"));
         String nombre=data.get("clientName") instanceof String?(String)data.get("clientName"):"Huésped · "+codigo;
         if(nombre.trim().isEmpty())nombre="Huésped · "+codigo;
-        ReservaAdmin row=new ReservaAdmin(number,hotelId,nombre,"Documento no informado · "+codigo,
+        ReservaAdmin row=new ReservaAdmin(number,hotelId,nombre,"Código de reserva: "+codigo,
                 String.valueOf(data.get("roomName"))+" · "+String.valueOf(data.get("roomNumber")),
                 entrada+" — "+salida,(int)ChronoUnit.DAYS.between(entrada,salida),total,false,
                 status(estado,entrada,salida,today),new ArrayList<>());

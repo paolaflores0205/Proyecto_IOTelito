@@ -33,8 +33,8 @@ public class ServicioFinalizadoActivity extends AppCompatActivity {
 
         bindRow(R.id.row_origen, R.string.taxi_label_origen, e.hotel);
         bindRow(R.id.row_destino, R.string.taxi_label_destino, e.destino);
-        bindRow(R.id.row_distancia, R.string.label_distancia, dato(e.distancia));
-        bindRow(R.id.row_tiempo, R.string.label_tiempo, dato(e.duracion));
+        findViewById(R.id.row_distancia).setVisibility(View.GONE);
+        findViewById(R.id.row_tiempo).setVisibility(View.GONE);
         bindRow(R.id.row_tarifa, R.string.taxi_label_tarifa, e.cliente?getString(R.string.taxista_local_sin_tarifa):getString(R.string.taxi_tarifa_monto,e.tarifa));
         bindRow(R.id.row_pagado_por, R.string.taxi_label_pagado_por, getString(R.string.taxi_valor_hotel));
 

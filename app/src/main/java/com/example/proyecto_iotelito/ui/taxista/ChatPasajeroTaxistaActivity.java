@@ -137,6 +137,8 @@ public class ChatPasajeroTaxistaActivity extends AppCompatActivity {
         long nuevoId = ultimo == null ? 0 : ultimo.optLong("id");
         if (nuevoId <= ultimoMensaje) return;
         ultimoMensaje = nuevoId;
+        getSharedPreferences("taxista_chat_leido", MODE_PRIVATE).edit()
+                .putLong("srv_" + servicio, nuevoId).apply();
         mensajesContainer.removeAllViews();
         if (mensajes.length() == 0) {
             TextView vacio = new TextView(this);

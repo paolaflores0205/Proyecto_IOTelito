@@ -31,6 +31,8 @@ public class CobroCheckoutActivity extends AppCompatActivity {
     /** Catálogo activo del hotel y cuántas veces consumió el huésped cada servicio (id → cantidad). */
     private final java.util.List<com.example.proyecto_iotelito.model.hoteladmin.Servicio> catalogo = new java.util.ArrayList<>();
     private final java.util.Map<Integer, Integer> cantidades = new java.util.HashMap<>();
+    /** Servicios ya solicitados por el cliente en Firestore (reservations/{id}/consumptions). */
+    private final java.util.List<com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine> solicitadosCliente = new java.util.ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,12 +54,16 @@ public class CobroCheckoutActivity extends AppCompatActivity {
         binding.btnConfirmar.setOnClickListener(v -> validarYConfirmar());
         binding.btnConfirmar.setEnabled(false);
         if (remote != null) {
-            binding.tvAviso.setText("Cierre administrativo. No realiza cargos bancarios.");
+            binding.tvAviso.setText("Cobro simulado · sin cargos bancarios.");
             binding.btnConfirmar.setText("Confirmar cobro simulado");
             remote.load(getIntent().getIntExtra(EXTRA_RESERVA_ID, -1), row -> {
                 if (isFinishing() || isDestroyed()) return;
                 reserva = row; mostrarReserva(); binding.btnConfirmar.setEnabled(true);
-                if (reserva.estado == ReservaAdmin.EstadoCheckout.CHECKOUT_PENDIENTE) cargarServicios();
+                if (reserva.estado == ReservaAdmin.EstadoCheckout.CHECKOUT_PENDIENTE) {
+                    cargarServicios();
+                } else if (reserva.estado != ReservaAdmin.EstadoCheckout.FINALIZADA) {
+                    cargarServiciosSolicitadosSoloLectura();
+                }
             }, error -> { Toast.makeText(this, error, Toast.LENGTH_LONG).show(); finish(); });
         } else { mostrarReserva(); binding.btnConfirmar.setEnabled(true); }
     }
@@ -69,25 +75,26 @@ public class CobroCheckoutActivity extends AppCompatActivity {
         binding.tvFechas.setText(getString(R.string.hoteladmin_checkout_fechas,
                 reserva.rangoFechas, reserva.noches));
         binding.tvAlojamiento.setText(moneda(reserva.precioAlojamiento));
-        binding.llConsumos.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
-        for (ItemConsumo consumo : reserva.consumos) {
-            ItemHoteladminConsumoBinding item = ItemHoteladminConsumoBinding.inflate(
-                    inflater, binding.llConsumos, false);
-            item.tvConcepto.setText(consumo.concepto);
-            item.tvMonto.setText(moneda(consumo.monto));
-            binding.llConsumos.addView(item.getRoot());
-        }
-        binding.tvSinConsumos.setVisibility(reserva.consumos.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.tvSubtotal.setText(moneda(reserva.total()));
         boolean puedeCobrar = reserva.estado == ReservaAdmin.EstadoCheckout.CHECKOUT_PENDIENTE;
         binding.btnConfirmar.setVisibility(puedeCobrar ? View.VISIBLE : View.GONE);
+        binding.cardDanos.setVisibility(puedeCobrar ? View.VISIBLE : View.GONE);
         binding.switchDanos.setVisibility(puedeCobrar ? View.VISIBLE : View.GONE);
         if (!puedeCobrar) binding.tvAviso.setText(R.string.hoteladmin_checkout_solo_lectura);
         if (remote != null && reserva.estado == ReservaAdmin.EstadoCheckout.FINALIZADA)
             binding.tvAviso.setText(reserva.tieneComprobante ? "Cierre registrado. No se realizó un cargo bancario."
                     : "Reserva finalizada sin comprobante de cierre administrativo.");
-        actualizarTotal();
+        renderConsumosYTotal();
+    }
+
+    private void cargarServiciosSolicitadosSoloLectura() {
+        com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this,
+                () -> com.example.proyecto_iotelito.data.ReservaServiciosRepository.listar(reserva.id),
+                solicitados -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    solicitadosCliente.clear();
+                    solicitadosCliente.addAll(solicitados);
+                    renderConsumosYTotal();
+                });
     }
 
     private void cargarServicios() {
@@ -98,12 +105,15 @@ public class CobroCheckoutActivity extends AppCompatActivity {
             if (catalogo.isEmpty()) {
                 binding.tvServiciosAyuda.setText(R.string.hoteladmin_servicios_sin_catalogo);
                 pintarServiciosConsumibles();
+                renderConsumosYTotal();
                 return;
             }
             com.example.proyecto_iotelito.data.ClientLocalTasks.run(this, this,
                     () -> com.example.proyecto_iotelito.data.ReservaServiciosRepository.listar(reserva.id),
                     solicitados -> {
                         if (isFinishing() || isDestroyed()) return;
+                        solicitadosCliente.clear();
+                        solicitadosCliente.addAll(solicitados);
                         boolean precargado = false;
                         for (com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine line : solicitados) {
                             for (com.example.proyecto_iotelito.model.hoteladmin.Servicio s : catalogo) {
@@ -115,43 +125,85 @@ public class CobroCheckoutActivity extends AppCompatActivity {
                             }
                         }
                         if (precargado) {
-                            binding.tvServiciosAyuda.setText("Servicios solicitados por el huésped ya están marcados y sumados al total (puedes ajustarlos si corresponde).");
+                            binding.tvServiciosAyuda.setText("Precargados del huésped · ajusta si hubo consumos extra.");
                         }
                         pintarServiciosConsumibles();
-                        actualizarTotal();
-                    }, this::pintarServiciosConsumibles);
+                        renderConsumosYTotal();
+                    }, () -> {
+                        pintarServiciosConsumibles();
+                        renderConsumosYTotal();
+                    });
         }, error -> { if (!isFinishing()) binding.tvServiciosAyuda.setText(error); });
     }
 
-    /** Una fila por servicio del catálogo: nombre y precio, con botones − / + para la cantidad. */
+    /** Una fila por servicio del catálogo: nombre y precio, con botones − / + compactos para la cantidad. */
     private void pintarServiciosConsumibles() {
         binding.llServiciosConsumidos.removeAllViews();
-        int pad = Math.round(4 * getResources().getDisplayMetrics().density);
-        for (com.example.proyecto_iotelito.model.hoteladmin.Servicio servicio : catalogo) {
+        float d = getResources().getDisplayMetrics().density;
+        int padV = Math.round(8 * d);
+        int divH = Math.max(1, Math.round(1 * d));
+        int qtyW = Math.round(30 * d);
+        for (int i = 0; i < catalogo.size(); i++) {
+            com.example.proyecto_iotelito.model.hoteladmin.Servicio servicio = catalogo.get(i);
+            if (i > 0) {
+                View divider = new View(this);
+                divider.setBackgroundColor(getColor(R.color.io_divider));
+                binding.llServiciosConsumidos.addView(divider,
+                        new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, divH));
+            }
             android.widget.LinearLayout fila = new android.widget.LinearLayout(this);
             fila.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             fila.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            fila.setPadding(0, pad, 0, pad);
-            android.widget.TextView info = new android.widget.TextView(this);
-            info.setText(servicio.nombre + System.lineSeparator()
-                    + getString(R.string.hoteladmin_servicio_precio, moneda(servicio.precio), servicio.unidad));
-            info.setTextColor(getColor(R.color.io_text_primary));
-            fila.addView(info, new android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            fila.setPadding(0, padV, 0, padV);
+
+            android.widget.LinearLayout textos = new android.widget.LinearLayout(this);
+            textos.setOrientation(android.widget.LinearLayout.VERTICAL);
+            android.widget.TextView tvNombre = new android.widget.TextView(this);
+            tvNombre.setText(servicio.nombre);
+            tvNombre.setTextColor(getColor(R.color.io_text_primary));
+            tvNombre.setTextSize(14f);
+            tvNombre.setTypeface(null, android.graphics.Typeface.BOLD);
+            android.widget.TextView tvPrecio = new android.widget.TextView(this);
+            tvPrecio.setText(getString(R.string.hoteladmin_servicio_precio, moneda(servicio.precio), servicio.unidad));
+            tvPrecio.setTextColor(getColor(R.color.io_text_secondary));
+            tvPrecio.setTextSize(12f);
+            textos.addView(tvNombre);
+            textos.addView(tvPrecio);
+            fila.addView(textos, new android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+
+            int actual = cantidades.getOrDefault(servicio.id, 0);
             android.widget.TextView cantidad = new android.widget.TextView(this);
             cantidad.setGravity(android.view.Gravity.CENTER);
-            cantidad.setTextColor(getColor(R.color.io_text_primary));
-            cantidad.setText(String.valueOf(cantidades.getOrDefault(servicio.id, 0)));
-            fila.addView(boton("−", v -> cambiarCantidad(servicio, -1, cantidad)));
-            fila.addView(cantidad, new android.widget.LinearLayout.LayoutParams(pad * 9, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-            fila.addView(boton("+", v -> cambiarCantidad(servicio, 1, cantidad)));
+            cantidad.setTextSize(14f);
+            cantidad.setTypeface(null, android.graphics.Typeface.BOLD);
+            cantidad.setTextColor(getColor(actual > 0 ? R.color.hoteladmin_accent_text : R.color.io_text_muted));
+            cantidad.setText(String.valueOf(actual));
+            fila.addView(boton("−", false, v -> cambiarCantidad(servicio, -1, cantidad)));
+            fila.addView(cantidad, new android.widget.LinearLayout.LayoutParams(qtyW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            fila.addView(boton("+", true, v -> cambiarCantidad(servicio, 1, cantidad)));
             binding.llServiciosConsumidos.addView(fila);
         }
     }
 
-    private View boton(String texto, View.OnClickListener click) {
+    private View boton(String texto, boolean acento, View.OnClickListener click) {
+        float d = getResources().getDisplayMetrics().density;
+        int size = Math.round(32 * d);
         com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(
                 this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        b.setText(texto); b.setMinWidth(0); b.setMinimumWidth(0); b.setInsetTop(0); b.setInsetBottom(0);
+        b.setText(texto);
+        b.setTextSize(15f);
+        b.setPadding(0, 0, 0, 0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setMinHeight(0);
+        b.setMinimumHeight(0);
+        b.setInsetTop(0);
+        b.setInsetBottom(0);
+        b.setCornerRadius(Math.round(8 * d));
+        b.setStrokeWidth(Math.max(1, Math.round(1 * d)));
+        b.setStrokeColorResource(acento ? R.color.hoteladmin_accent_text : R.color.io_border);
+        b.setTextColor(getColor(acento ? R.color.hoteladmin_accent_text : R.color.io_text_secondary));
+        b.setLayoutParams(new android.widget.LinearLayout.LayoutParams(size, size));
         b.setOnClickListener(click);
         return b;
     }
@@ -165,7 +217,8 @@ public class CobroCheckoutActivity extends AppCompatActivity {
         }
         if (nueva == 0) cantidades.remove(servicio.id); else cantidades.put(servicio.id, nueva);
         vista.setText(String.valueOf(nueva));
-        actualizarTotal();
+        vista.setTextColor(getColor(nueva > 0 ? R.color.hoteladmin_accent_text : R.color.io_text_muted));
+        renderConsumosYTotal();
     }
 
     /** Servicios marcados, en el orden del catálogo. */
@@ -179,10 +232,47 @@ public class CobroCheckoutActivity extends AppCompatActivity {
         return lineas;
     }
 
+    private java.util.List<com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine> serviciosActivos() {
+        if (remote == null || reserva == null || reserva.estado == ReservaAdmin.EstadoCheckout.FINALIZADA) {
+            return java.util.Collections.emptyList();
+        }
+        if (reserva.estado == ReservaAdmin.EstadoCheckout.CHECKOUT_PENDIENTE && !catalogo.isEmpty()) {
+            return lineasServicios();
+        }
+        return solicitadosCliente;
+    }
+
+    private void renderConsumosYTotal() {
+        if (reserva == null) return;
+        binding.llConsumos.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (ItemConsumo consumo : reserva.consumos) {
+            ItemHoteladminConsumoBinding item = ItemHoteladminConsumoBinding.inflate(
+                    inflater, binding.llConsumos, false);
+            item.tvConcepto.setText(consumo.concepto);
+            item.tvMonto.setText(moneda(consumo.monto));
+            binding.llConsumos.addView(item.getRoot());
+        }
+        java.util.List<com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine> adicionales = serviciosActivos();
+        for (com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.ServiceLine line : adicionales) {
+            ItemHoteladminConsumoBinding item = ItemHoteladminConsumoBinding.inflate(
+                    inflater, binding.llConsumos, false);
+            item.tvConcepto.setText(line.name + " × " + line.quantity);
+            item.tvMonto.setText(moneda(line.amount()));
+            binding.llConsumos.addView(item.getRoot());
+        }
+        boolean sinConsumos = reserva.consumos.isEmpty() && adicionales.isEmpty();
+        binding.tvSinConsumos.setVisibility(sinConsumos ? View.VISIBLE : View.GONE);
+        double subtotal = reserva.total()
+                + com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.servicesTotal(adicionales);
+        binding.tvSubtotal.setText(moneda(subtotal));
+        actualizarTotal();
+    }
+
     private void actualizarTotal() {
         if (reserva == null) return;
-        double total = reserva.total();
-        if (remote != null) total += com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.servicesTotal(lineasServicios());
+        double total = reserva.total()
+                + com.example.proyecto_iotelito.data.hoteladmin.HotelOperationsCodec.servicesTotal(serviciosActivos());
         if (binding.switchDanos.isChecked()) total += montoDano();
         binding.tvTotal.setText(moneda(total));
     }

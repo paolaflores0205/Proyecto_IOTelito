@@ -42,29 +42,89 @@
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Servicios adicionales que consumió el huésped (solo con Firebase). -->
-            <LinearLayout android:id="@+id/ll_seccion_servicios" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                <TextView style="@style/TextAppearance.IoTelito.FieldLabel" android:layout_marginTop="12dp" android:text="@string/hoteladmin_servicios_marcar" />
-                <TextView android:id="@+id/tv_servicios_ayuda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/hoteladmin_servicios_consumidos_ayuda" android:textColor="@color/io_text_secondary" android:textSize="12sp" />
-                <LinearLayout android:id="@+id/ll_servicios_consumidos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
-            </LinearLayout>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switch_danos"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/ll_seccion_servicios"
+                style="@style/Widget.IoTelito.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="@string/hoteladmin_agregar_cobro_danos"
-                android:textColor="@color/io_text_primary"
-                android:textStyle="bold" />
+                android:visibility="gone"
+                app:strokeColor="@color/io_divider"
+                app:strokeWidth="1dp">
 
-            <LinearLayout android:id="@+id/ll_danos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                <TextView style="@style/TextAppearance.IoTelito.FieldLabel" android:layout_marginTop="8dp" android:text="@string/hoteladmin_monto_dano" />
-                <EditText android:id="@+id/et_monto_dano" style="@style/Widget.IoTelito.FieldInput" android:hint="@string/hoteladmin_monto_dano_hint" android:inputType="numberDecimal" />
-                <TextView style="@style/TextAppearance.IoTelito.FieldLabel" android:layout_marginTop="10dp" android:text="@string/hoteladmin_motivo_dano" />
-                <EditText android:id="@+id/et_motivo_dano" style="@style/Widget.IoTelito.FieldInput" android:hint="@string/hoteladmin_motivo_dano_hint" android:inputType="textCapSentences" />
-                <TextView style="@style/TextAppearance.IoTelito.FieldLabel" android:layout_marginTop="10dp" android:text="@string/hoteladmin_observacion_dano" />
-                <EditText android:id="@+id/et_observacion_dano" style="@style/Widget.IoTelito.FieldInput" android:gravity="top" android:hint="@string/hoteladmin_observacion_dano_hint" android:inputType="textCapSentences|textMultiLine" android:minLines="3" />
-            </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/hoteladmin_servicios_consumidos"
+                        android:textColor="@color/io_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_servicios_ayuda"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Ajusta cantidades si hubo consumos en recepción."
+                        android:textColor="@color/io_text_secondary"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_servicios_consumidos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_danos"
+                style="@style/Widget.IoTelito.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:strokeColor="@color/io_divider"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="10dp">
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch_danos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/hoteladmin_agregar_cobro_danos"
+                        android:textColor="@color/io_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/ll_danos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="6dp"
+                        android:visibility="gone">
+                        <TextView style="@style/TextAppearance.IoTelito.FieldLabel" android:layout_marginTop="8dp" android:text="@string/hoteladmin_monto_dano" />
+                        <EditText android:id="@+id/et_monto_dano" style="@style/Widget.IoTelito.FieldInput" android:hint="@string/hoteladmin_monto_dano_hint" android:inputType="numberDecimal" />
+                        <TextView style="@style/TextAppearance.IoTelito.FieldLabel" android:layout_marginTop="10dp" android:text="@string/hoteladmin_motivo_dano" />
+                        <EditText android:id="@+id/et_motivo_dano" style="@style/Widget.IoTelito.FieldInput" android:hint="@string/hoteladmin_motivo_dano_hint" android:inputType="textCapSentences" />
+                        <TextView style="@style/TextAppearance.IoTelito.FieldLabel" android:layout_marginTop="10dp" android:text="@string/hoteladmin_observacion_dano" />
+                        <EditText android:id="@+id/et_observacion_dano" style="@style/Widget.IoTelito.FieldInput" android:gravity="top" android:hint="@string/hoteladmin_observacion_dano_hint" android:inputType="textCapSentences|textMultiLine" android:minLines="3" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView style="@style/Widget.IoTelito.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" app:cardBackgroundColor="@color/io_navy">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">

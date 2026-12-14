@@ -72,8 +72,31 @@ public class BeneficioTaxiActivity extends AppCompatActivity {
 
     private List<BeneficioTaxi> createStaticBenefits() {
         return Arrays.asList(
-                new BeneficioTaxi(getString(R.string.item_valido_aeropuerto), R.drawable.ic_check),
+                new BeneficioTaxi(textoAeropuertoCiudad(hotel), R.drawable.ic_check),
                 new BeneficioTaxi(
-                        getString(R.string.item_monitoreo_satelital), R.drawable.ic_check));
+                        "Seguimiento en mapa en tiempo real y cierre con código QR",
+                        R.drawable.ic_check));
+    }
+
+    private String textoAeropuertoCiudad(Hotel h) {
+        String ciudad = h == null ? "" : ((h.city == null ? "" : h.city) + " " + (h.address == null ? "" : h.address))
+                .toLowerCase(java.util.Locale.ROOT);
+        if (ciudad.contains("arequipa")) {
+            return "Válido para salidas al Aeropuerto Alfredo Rodríguez Ballón";
+        }
+        if (ciudad.contains("cusco") || ciudad.contains("cuzco")) {
+            return "Válido para salidas al Aeropuerto Alejandro Velasco Astete";
+        }
+        if (ciudad.contains("trujillo")) {
+            return "Válido para salidas al Aeropuerto Carlos Martínez de Pinillos";
+        }
+        if (ciudad.contains("paracas") || ciudad.contains("pisco") || ciudad.contains("ica")) {
+            return "Válido para salidas al Aeropuerto Cap. FAP Renán Elías Olivera";
+        }
+        if (ciudad.contains("lima") || ciudad.contains("callao") || ciudad.contains("miraflores")
+                || ciudad.contains("san isidro") || ciudad.contains("barranco")) {
+            return "Válido para salidas al Aeropuerto Internacional Jorge Chávez";
+        }
+        return "Válido para traslados al aeropuerto de tu ciudad";
     }
 }
