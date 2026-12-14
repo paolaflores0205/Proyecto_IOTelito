@@ -1,0 +1,213 @@
+openapi: 3.0.3
+info:
+  title: IoTelito Taxi API
+  version: 1.0.0
+  description: Contrato de las rutas existentes. El id publico del servicio es el id de reserva.
+servers:
+  - url: /api/v1
+security:
+  - Firebase: []
+paths:
+  /health:
+    get:
+      security: []
+      responses:
+        '200': {description: 'JSON {ok: true}'}
+  /aeropuertos:
+    get:
+      security: []
+      responses:
+        '200': {description: 'JSON {aeropuertos: [{codigo, nombre, ciudad, ciudadesHotel}]}'}
+  /taxistas/me:
+    get:
+      description: Solo TAXISTA aprobado y activo.
+      responses:
+        '200': {description: Perfil con vehiculo, calificacion, cantidadServicios y servicioActivoId nullable}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /taxistas/me/disponibilidad:
+    put:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [disponible], properties: {disponible: {type: boolean}}}
+      responses:
+        '200': {description: Perfil actualizado del TAXISTA}
+        '400': {$ref: '#/components/responses/Error'}
+  /taxistas/me/servicio-activo:
+    get:
+      responses:
+        '200': {$ref: '#/components/responses/Servicio'}
+        '204': {description: Sin servicio activo}
+  /taxistas/me/servicios:
+    get:
+      parameters:
+        - {in: query, name: limite, schema: {type: integer, default: 50}}
+      responses:
+        '200': {$ref: '#/components/responses/ListaServicios'}
+  /servicios/disponibles:
+    get:
+      description: Solo TAXISTA habilitado.
+      responses:
+        '200': {$ref: '#/components/responses/ListaServicios'}
+  /servicios:
+    post:
+      description: Solo CLIENT dueno de una reserva Firestore del hotel indicado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reservaId, aeropuertoCodigo, hora, pasajeros, maletas]
+              properties:
+                reservaId: {type: integer, format: int64}
+                aeropuertoCodigo: {type: string, enum: [LIM, CUZ, AQP, TRU, PIO]}
+                hora: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', description: Hora de Lima}
+                pasajeros: {type: integer, minimum: 1, maximum: 4}
+                maletas: {type: integer, minimum: 0, maximum: 6}
+      responses:
+        '201': {$ref: '#/components/responses/Servicio'}
+        '200': {$ref: '#/components/responses/Servicio'}
+        '400': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /servicios/{id}:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    get:
+      description: Dueno cliente, taxista asignado, administrador del hotel o SUPERADMIN.
+      responses:
+        '200': {$ref: '#/components/responses/Servicio'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /servicios/{id}/aceptar:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    post:
+      description: TAXISTA disponible sin otro servicio activo. Solo un taxista gana el pedido.
+      responses:
+        '200': {$ref: '#/components/responses/Servicio'}
+        '409': {$ref: '#/components/responses/Error'}
+  /servicios/{id}/estado:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    post:
+      description: Solo taxista asignado. Secuencia ASIGNADO -> EN_CAMINO -> EN_TRASLADO.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [estado], properties: {estado: {type: string, enum: [EN_CAMINO, EN_TRASLADO]}}}
+      responses:
+        '200': {$ref: '#/components/responses/Servicio'}
+        '409': {$ref: '#/components/responses/Error'}
+  /servicios/{id}/ubicacion:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    put:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lat, lng]
+              properties:
+                lat: {type: number, minimum: -90, maximum: 90}
+                lng: {type: number, minimum: -180, maximum: 180}
+                precisionM: {type: number, nullable: true}
+      responses:
+        '204': {description: Ubicacion guardada por el taxista asignado}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /servicios/{id}/qr:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    get:
+      description: Solo cliente dueno o administrador del hotel durante servicio activo.
+      responses:
+        '200': {description: 'JSON {codigo: string}'}
+        '409': {$ref: '#/components/responses/Error'}
+  /servicios/{id}/finalizar:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [codigoQr], properties: {codigoQr: {type: string}}}
+      responses:
+        '200': {$ref: '#/components/responses/Servicio'}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /servicios/{id}/calificacion:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    post:
+      description: Cliente dueno, una sola vez, servicio finalizado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [puntuacion], properties: {puntuacion: {type: integer, minimum: 1, maximum: 5}, comentario: {type: string, maxLength: 500, nullable: true}}}
+      responses:
+        '201': {$ref: '#/components/responses/Servicio'}
+        '409': {$ref: '#/components/responses/Error'}
+  /servicios/{id}/mensajes:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    get:
+      responses:
+        '200': {description: Conversacion privada de los participantes autorizados}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [uuid, texto], properties: {uuid: {type: string, format: uuid}, texto: {type: string, minLength: 1, maxLength: 1000}}}
+      responses:
+        '200': {description: Conversacion actualizada de forma idempotente}
+  /notificaciones/dispositivo:
+    put:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [binding, token], properties: {binding: {type: string}, token: {type: string}}}
+      responses:
+        '204': {description: Dispositivo vinculado al UID autenticado}
+  /taxistas:
+    get:
+      description: Solo SUPERADMIN.
+      parameters:
+        - {in: query, name: estadoSolicitud, schema: {type: string, enum: [PENDIENTE, APROBADO, RECHAZADO]}}
+      responses:
+        '200': {description: 'JSON {taxistas: [perfil administrativo]}'}
+  /taxistas/{taxistaId}/activo:
+    parameters:
+      - {in: path, name: taxistaId, required: true, schema: {type: integer, format: int64}}
+    patch:
+      description: Solo SUPERADMIN. Activar exige estado APROBADO.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [activo], properties: {activo: {type: boolean}, motivo: {type: string, nullable: true}}}
+      responses:
+        '200': {description: Perfil administrativo actualizado}
+        '409': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    Firebase: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Id: {in: path, name: id, required: true, schema: {type: integer, format: int64}}
+  responses:
+    Error:
+      description: Error de validacion, autenticacion, permisos, recurso o conflicto; mensaje en espanol.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [codigo, mensaje]
+            additionalProperties: false
+            properties: {codigo: {type: string}, mensaje: {type: string}}
+    Servicio:
+      description: Servicio con id, estado, hotel, aeropuerto, hora, pasajeros, maletas, clienteNombre, taxista, ubicacion, fechas y calificacion. Timestamps ISO-8601 UTC; hora HH:mm Lima.
+    ListaServicios:
+      description: 'JSON {servicios: [Servicio]}'

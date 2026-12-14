@@ -2648,3 +2648,9 @@ textarea:focus {
     .real-bar-column > strong { order: 3; text-align: right; }
 }
 @media (prefers-reduced-motion: reduce) { .admin-menu-ready .sidebar { transition: none; } }
+.taxista-edit { display: grid; gap: 20px; margin-top: 20px; }
+.taxista-edit fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.taxista-edit legend { font-weight: 600; margin-bottom: 12px; }
+.taxista-edit label { display: grid; gap: 6px; min-width: 0; font-size: 14px; }
+.taxista-edit input, .taxista-edit select { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border, #dce3eb); border-radius: 8px; font: inherit; background: white; }
+.taxista-edit small { color: #b42318; }

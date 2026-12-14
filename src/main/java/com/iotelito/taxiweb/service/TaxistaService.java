@@ -121,6 +121,54 @@ public class TaxistaService {
         return registrado;
     }
 
+    public TaxistaRegistroForm datosEditables(Long id) {
+        Taxista t = obtenerTaxista(id);
+        TaxistaRegistroForm f = new TaxistaRegistroForm();
+        f.setTelefono(t.getUsuario().getTelefono());
+        f.setDomicilio(t.getDomicilio());
+        f.setCategoriaLicencia(t.getCategoriaLicencia());
+        f.setFechaVencimientoLicencia(t.getFechaVencimientoLicencia());
+        f.setMarcaVehiculo(t.getMarcaVehiculo());
+        f.setModeloVehiculo(t.getModeloVehiculo());
+        f.setAnioVehiculo(t.getAnioVehiculo());
+        f.setColorVehiculo(t.getColorVehiculo());
+        f.setPlacaVehiculo(t.getPlacaVehiculo());
+        return f;
+    }
+
+    @Transactional
+    public void actualizarDatos(Long id, TaxistaRegistroForm form, String actor) {
+        Taxista t = obtenerTaxista(id);
+        if (t.getEstadoSolicitud() != EstadoSolicitudTaxista.APROBADO) {
+            throw new CampoInvalidoException("domicilio", "Solo se pueden actualizar taxistas aprobados.");
+        }
+        // Valida solo los campos editables; la identidad nunca se copia desde el formulario.
+        var campos = java.util.Set.of("telefono", "domicilio", "categoriaLicencia", "fechaVencimientoLicencia",
+                "marcaVehiculo", "modeloVehiculo", "anioVehiculo", "colorVehiculo", "placaVehiculo");
+        var errores = RegistroTaxistaValidador.validar(form,
+                java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")));
+        errores.entrySet().removeIf(e -> !campos.contains(e.getKey()));
+        if (!errores.isEmpty()) {
+            var error = errores.entrySet().iterator().next();
+            throw new CampoInvalidoException(error.getKey(), error.getValue());
+        }
+        String placa = RegistroTaxistaValidador.normalizarPlaca(form.getPlacaVehiculo());
+        if (!placa.equalsIgnoreCase(t.getPlacaVehiculo()) && taxistaRepository.existsByPlacaVehiculo(placa)) {
+            throw new CampoInvalidoException("placaVehiculo", "Ya existe un vehiculo registrado con esa placa.");
+        }
+        t.getUsuario().setTelefono(RegistroTaxistaValidador.normalizarTelefono(form.getTelefono()));
+        t.setDomicilio(recortar(form.getDomicilio()));
+        t.setCategoriaLicencia(form.getCategoriaLicencia());
+        t.setFechaVencimientoLicencia(form.getFechaVencimientoLicencia());
+        t.setMarcaVehiculo(recortar(form.getMarcaVehiculo()));
+        t.setModeloVehiculo(recortar(form.getModeloVehiculo()));
+        t.setAnioVehiculo(form.getAnioVehiculo());
+        t.setColorVehiculo(recortar(form.getColorVehiculo()));
+        t.setPlacaVehiculo(placa);
+        taxistaRepository.flush();
+        registrar(actor, "ACTUALIZAR_DATOS_TAXISTA", descripcion(t));
+    }
+
     public List<Taxista> listarTaxistas(String estado, String busqueda) {
         List<Taxista> taxistas;
 

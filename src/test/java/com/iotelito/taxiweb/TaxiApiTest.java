@@ -30,6 +30,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.time.Instant;
+import org.springframework.test.context.transaction.TestTransaction;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
@@ -84,6 +91,7 @@ class TaxiApiTest {
 
     @Autowired private JdbcTemplate db;
     @Autowired private ApplicationContext contexto;
+    @Autowired private PlatformTransactionManager transacciones;
     @MockitoBean private MensajeriaFirebase fcm;
 
     @BeforeEach
@@ -143,6 +151,162 @@ class TaxiApiTest {
     private static String pedido(long reserva, String aeropuerto) {
         return "{\"reservaId\":" + reserva + ",\"aeropuertoCodigo\":\"" + aeropuerto
                 + "\",\"hora\":\"14:30\",\"pasajeros\":2,\"maletas\":1}";
+    }
+
+    @Test
+    void rolesSeRechazanEnAmbosSentidos() throws Exception {
+        llamar(get(API + "/taxistas/me"), CLIENTE, null)
+                .andExpect(status().isForbidden());
+        llamar(post(API + "/servicios"), MARIA, pedido(777, "LIM"))
+                .andExpect(status().isForbidden());
+        llamar(get(API + "/taxistas"), MARIA, null)
+                .andExpect(status().isForbidden());
+    }
+
+    private MockHttpServletRequestBuilder edicion(long id) {
+        return post("/superadmin/taxistas/" + id + "/editar")
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                        .user("admin@iotelito.com").roles("SUPERADMIN"))
+                .param("telefono", "987654321").param("domicilio", "Av. Los Olivos 456")
+                .param("categoriaLicencia", "A-IIb")
+                .param("fechaVencimientoLicencia", java.time.LocalDate.now().plusYears(1).toString())
+                .param("marcaVehiculo", "Toyota").param("modeloVehiculo", "Corolla")
+                .param("anioVehiculo", "2024").param("colorVehiculo", "Negro")
+                .param("placaVehiculo", "TST456");
+    }
+
+    @Test
+    void edicionWebSeReflejaEnApiSinAlterarIdentidad() throws Exception {
+        Taxista t = taxistaRepository.findByUsuarioFirebaseUid(MARIA).orElseThrow();
+        String nombres = t.getUsuario().getNombres();
+        String apellidos = t.getUsuario().getApellidos();
+        String documento = t.getNumeroDocumento();
+        var nacimiento = t.getFechaNacimiento();
+        mvc.perform(edicion(t.getId()).with(
+                        org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                        .param("nombres", "Intruso").param("apellidos", "Intruso")
+                        .param("numeroDocumento", "99999999").param("correo", "otro@example.test")
+                        .param("fechaNacimiento", "2000-01-01").param("activo", "false"))
+                .andExpect(status().is3xxRedirection());
+        assertThat(t.getUsuario().getNombres()).isEqualTo(nombres);
+        assertThat(t.getUsuario().getApellidos()).isEqualTo(apellidos);
+        assertThat(t.getNumeroDocumento()).isEqualTo(documento);
+        assertThat(t.getFechaNacimiento()).isEqualTo(nacimiento);
+        assertThat(t.getUsuario().getCorreo()).isEqualTo("maria.demo@iotelito.com");
+        llamar(get(API + "/taxistas/me"), MARIA, null)
+                .andExpect(jsonPath("$.vehiculo.modelo").value("Corolla"))
+                .andExpect(jsonPath("$.vehiculo.placa").value("TST-456"))
+                .andExpect(jsonPath("$.telefono").value("987654321"));
+        var pagina = mvc.perform(get("/superadmin/taxistas/" + t.getId()).with(
+                        org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("admin@iotelito.com").roles("SUPERADMIN")))
+                .andExpect(status().isOk()).andReturn().getResponse()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        java.nio.file.Files.createDirectories(java.nio.file.Path.of("target/responsive"));
+        java.nio.file.Files.writeString(java.nio.file.Path.of("target/responsive/edicion-taxista.html"), pagina);
+        assertThat(pagina).contains("value=\"" + t.getFechaVencimientoLicencia() + "\"");
+        assertThat(db.queryForObject("select count(*) from logs_sistema where accion = 'ACTUALIZAR_DATOS_TAXISTA'",
+                Integer.class)).isPositive();
+    }
+
+    @Test
+    void edicionRechazaCsrfDatosInvalidosYPlacaDuplicada() throws Exception {
+        Taxista t = taxistaRepository.findByUsuarioFirebaseUid(MARIA).orElseThrow();
+        mvc.perform(edicion(t.getId())).andExpect(status().isForbidden());
+        for (var peticion : java.util.List.of(
+                edicion(t.getId()).with(r -> { r.setParameter("placaVehiculo", "LIM-204"); return r; }),
+                edicion(t.getId()).with(r -> { r.setParameter("fechaVencimientoLicencia", "5000-01-01"); return r; }),
+                edicion(t.getId()).with(r -> { r.setParameter("anioVehiculo", "5000"); return r; }))) {
+            mvc.perform(peticion.with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+                    .andExpect(status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model().attributeHasErrors("edicion"));
+        }
+        assertThat(t.getPlacaVehiculo()).isEqualTo("XYZ-987");
+    }
+
+    @Test
+    void apiNoActivaSolicitantesPendientes() throws Exception {
+        long id = taxistaRepository.findByUsuarioCorreo("carlos.demo@iotelito.com").orElseThrow().getId();
+        llamar(patch(API + "/taxistas/" + id + "/activo"), "uid-super", "{\"activo\":true}")
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("ESTADO_INVALIDO"));
+        assertThat(taxistaRepository.findById(id).orElseThrow().getUsuario().getActivo()).isFalse();
+    }
+
+    @Test
+    void erroresTienenSoloCodigoYMensajeYFechasSonUtc() throws Exception {
+        var respuestas = java.util.List.of(
+                llamar(get(API + "/taxistas/me"), null, null).andExpect(status().isUnauthorized()),
+                llamar(get(API + "/taxistas/me"), CLIENTE, null).andExpect(status().isForbidden()),
+                llamar(get(API + "/servicios/123456"), CLIENTE, null).andExpect(status().isNotFound()),
+                llamar(post(API + "/servicios"), CLIENTE, "{}").andExpect(status().isBadRequest()),
+                llamar(post(API + "/servicios/900003/aceptar"), MARIA, null).andExpect(status().isConflict()));
+        for (var respuesta : respuestas) {
+            respuesta.andExpect(jsonPath("$", org.hamcrest.Matchers.aMapWithSize(2)))
+                    .andExpect(jsonPath("$.codigo", org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())))
+                    .andExpect(jsonPath("$.mensaje", org.hamcrest.Matchers.not(org.hamcrest.Matchers.emptyString())));
+        }
+        String cuerpo = llamar(post(API + "/servicios"), CLIENTE, pedido(777, "LIM"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.hora").value("14:30"))
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String fecha = JsonPath.read(cuerpo, "$.fechas.solicitado");
+        assertThat(fecha).endsWith("Z");
+        assertThat(Instant.parse(fecha)).isNotNull();
+    }
+
+    @Test
+    void cincoYTresDanCuatroSinPermitirRecalificar() throws Exception {
+        llamar(post(API + "/servicios"), CLIENTE, pedido(777, "LIM")).andExpect(status().isCreated());
+        llamar(post(API + "/servicios/777/aceptar"), MARIA, null).andExpect(status().isOk());
+        llamar(post(API + "/servicios/777/estado"), MARIA, "{\"estado\":\"EN_CAMINO\"}").andExpect(status().isOk());
+        llamar(post(API + "/servicios/777/estado"), MARIA, "{\"estado\":\"EN_TRASLADO\"}").andExpect(status().isOk());
+        String qr = JsonPath.read(llamar(get(API + "/servicios/777/qr"), CLIENTE, null)
+                .andReturn().getResponse().getContentAsString(), "$.codigo");
+        llamar(post(API + "/servicios/777/finalizar"), MARIA, "{\"codigoQr\":\"" + qr + "\"}")
+                .andExpect(status().isOk());
+        llamar(post(API + "/servicios/777/calificacion"), CLIENTE, "{\"puntuacion\":3}")
+                .andExpect(status().isCreated());
+        llamar(get(API + "/taxistas/me"), MARIA, null)
+                .andExpect(jsonPath("$.calificacion").value(4.0))
+                .andExpect(jsonPath("$.cantidadServicios").value(2));
+        llamar(post(API + "/servicios/777/calificacion"), CLIENTE, "{\"puntuacion\":5}")
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.codigo").value("YA_CALIFICADO"));
+    }
+
+    @Test
+    void dosAceptacionesSimultaneasSoloPersistenUnGanador() throws Exception {
+        // Los workers necesitan ver el pedido confirmado, no la transaccion del test.
+        llamar(post(API + "/servicios"), CLIENTE, pedido(777, "LIM")).andExpect(status().isCreated());
+        TestTransaction.flagForCommit();
+        TestTransaction.end();
+        var ejecutor = Executors.newFixedThreadPool(2);
+        var preparados = new CountDownLatch(2);
+        var inicio = new CountDownLatch(1);
+        try {
+            var tareas = new java.util.ArrayList<java.util.concurrent.Future<Integer>>();
+            for (String uid : java.util.List.of(MARIA, ANDREA)) {
+                tareas.add(ejecutor.submit(() -> {
+                    preparados.countDown();
+                    if (!inicio.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("No inicio la carrera");
+                    return llamar(post(API + "/servicios/777/aceptar"), uid, null)
+                            .andReturn().getResponse().getStatus();
+                }));
+            }
+            assertThat(preparados.await(10, TimeUnit.SECONDS)).isTrue();
+            inicio.countDown();
+            assertThat(java.util.List.of(tareas.get(0).get(20, TimeUnit.SECONDS),
+                    tareas.get(1).get(20, TimeUnit.SECONDS))).containsExactlyInAnyOrder(200, 409);
+            assertThat(db.queryForObject("select count(*) from servicios_taxi where solicitud_id = "
+                    + "(select id from solicitudes_taxi where reserva_id = 777)", Integer.class)).isEqualTo(1);
+        } finally {
+            inicio.countDown();
+            ejecutor.shutdownNow();
+            ejecutor.awaitTermination(30, TimeUnit.SECONDS);
+            new TransactionTemplate(transacciones).executeWithoutResult(tx -> {
+                db.update("delete from avisos_taxi where reserva_id = 777");
+                db.update("delete from servicios_taxi where solicitud_id = (select id from solicitudes_taxi where reserva_id = 777)");
+                db.update("delete from solicitudes_taxi where reserva_id = 777");
+            });
+        }
     }
 
     @Test

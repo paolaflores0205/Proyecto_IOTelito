@@ -21,6 +21,7 @@ public class TaxistaRegistroForm {
 
     private String numeroLicencia;
     private String categoriaLicencia;
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private LocalDate fechaVencimientoLicencia;
 
     private String marcaVehiculo;

@@ -96,6 +96,9 @@ public final class RegistroTaxistaValidador {
         vehiculo(errores, "marcaVehiculo", form.getMarcaVehiculo(), "Ingresa la marca (de 2 a 60 caracteres).");
         vehiculo(errores, "modeloVehiculo", form.getModeloVehiculo(), "Ingresa el modelo (de 2 a 60 caracteres).");
         vehiculo(errores, "colorVehiculo", form.getColorVehiculo(), "Ingresa el color (de 2 a 60 caracteres).");
+        if (texto(form.getColorVehiculo()).length() > 50) {
+            errores.put("colorVehiculo", "El color admite hasta 50 caracteres.");
+        }
         Integer anio = form.getAnioVehiculo();
         int maximo = hoy.getYear() + 1;
         if (anio == null || anio < ANIO_VEHICULO_MINIMO || anio > maximo) {

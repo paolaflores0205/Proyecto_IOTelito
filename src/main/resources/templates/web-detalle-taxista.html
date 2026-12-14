@@ -572,6 +572,29 @@
                     </section>
 
 
+                    <section class="card" th:if="${taxista.estadoSolicitud.name() == 'APROBADO'}">
+                        <details th:open="${editarAbierto}">
+                            <summary class="section-title"><span class="material-symbols-rounded" aria-hidden="true">edit</span> Actualizar datos</summary>
+                            <form class="taxista-edit" th:action="@{/superadmin/taxistas/{id}/editar(id=${taxista.id})}" method="post" th:object="${edicion}">
+                                <fieldset><legend>Contacto</legend><div class="two-column-info">
+                                    <label>Teléfono <input th:field="*{telefono}" type="tel" maxlength="15" required><small th:errors="*{telefono}"></small></label>
+                                    <label>Domicilio <input th:field="*{domicilio}" maxlength="255" required><small th:errors="*{domicilio}"></small></label>
+                                </div></fieldset>
+                                <fieldset><legend>Licencia</legend><div class="two-column-info">
+                                    <label>Categoría <select th:field="*{categoriaLicencia}" required><option th:each="categoria : ${categoriasLicencia}" th:value="${categoria}" th:text="${categoria}"></option></select><small th:errors="*{categoriaLicencia}"></small></label>
+                                    <label>Vencimiento <input th:field="*{fechaVencimientoLicencia}" type="date" th:min="${fechaMinimaLicencia}" th:max="${fechaMaximaLicencia}" required><small th:errors="*{fechaVencimientoLicencia}"></small></label>
+                                </div></fieldset>
+                                <fieldset><legend>Vehículo</legend><div class="two-column-info">
+                                    <label>Marca <input th:field="*{marcaVehiculo}" minlength="2" maxlength="60" required><small th:errors="*{marcaVehiculo}"></small></label>
+                                    <label>Modelo <input th:field="*{modeloVehiculo}" minlength="2" maxlength="60" required><small th:errors="*{modeloVehiculo}"></small></label>
+                                    <label>Año <input th:field="*{anioVehiculo}" type="number" min="1950" th:max="${anioMaximoVehiculo}" required><small th:errors="*{anioVehiculo}"></small></label>
+                                    <label>Color <input th:field="*{colorVehiculo}" minlength="2" maxlength="50" required><small th:errors="*{colorVehiculo}"></small></label>
+                                    <label>Placa <input th:field="*{placaVehiculo}" maxlength="7" pattern="[A-Za-z0-9]{3}-?[0-9]{3}" required><small th:errors="*{placaVehiculo}"></small></label>
+                                </div></fieldset>
+                                <button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">save</span> Guardar cambios</button>
+                            </form>
+                        </details>
+                    </section>
                     <section class="card">
 
 

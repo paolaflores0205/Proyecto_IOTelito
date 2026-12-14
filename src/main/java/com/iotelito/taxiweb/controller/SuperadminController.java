@@ -179,6 +179,42 @@ public class SuperadminController {
         Taxista taxista = taxistaService.obtenerTaxista(id);
         model.addAttribute("taxista", taxista);
         model.addAttribute("documentosTaxista", documentos.listarAdjuntos(taxista));
+        model.addAttribute("edicion", taxistaService.datosEditables(id));
+        model.addAttribute("categoriasLicencia", com.iotelito.taxiweb.service.RegistroTaxistaValidador.CATEGORIAS_LICENCIA);
+        var hoy = java.time.LocalDate.now(java.time.ZoneId.of("America/Lima"));
+        model.addAttribute("fechaMinimaLicencia", hoy);
+        model.addAttribute("fechaMaximaLicencia", hoy.plusYears(15));
+        model.addAttribute("anioMaximoVehiculo", hoy.getYear() + 1);
+    }
+
+    @org.springframework.web.bind.annotation.InitBinder("edicion")
+    public void camposEditables(org.springframework.web.bind.WebDataBinder binder) {
+        binder.setAllowedFields("telefono", "domicilio", "categoriaLicencia", "fechaVencimientoLicencia",
+                "marcaVehiculo", "modeloVehiculo", "anioVehiculo", "colorVehiculo", "placaVehiculo");
+    }
+
+    @PostMapping("/taxistas/{id}/editar")
+    public String editarTaxista(@PathVariable Long id,
+            @ModelAttribute("edicion") com.iotelito.taxiweb.dto.TaxistaRegistroForm form,
+            org.springframework.validation.BindingResult errores, Principal principal, Model model,
+            RedirectAttributes redirect) {
+        if (!errores.hasErrors()) {
+            try {
+                taxistaService.actualizarDatos(id, form, principal.getName());
+                redirect.addFlashAttribute("mensaje", "Datos actualizados correctamente.");
+                return "redirect:/superadmin/taxistas/" + id;
+            } catch (com.iotelito.taxiweb.service.CampoInvalidoException error) {
+                errores.rejectValue(error.getCampo(), "invalido", error.getMessage());
+            } catch (org.springframework.dao.DataIntegrityViolationException error) {
+                errores.rejectValue("placaVehiculo", "duplicado", "La placa ya esta registrada.");
+            }
+        }
+        cargarResumen(model);
+        cargarDetalleTaxista(id, model);
+        model.addAttribute("edicion", form);
+        model.addAttribute(org.springframework.validation.BindingResult.MODEL_KEY_PREFIX + "edicion", errores);
+        model.addAttribute("editarAbierto", true);
+        return "web-detalle-taxista";
     }
 
     @PostMapping("/taxistas/{id}/aprobar")

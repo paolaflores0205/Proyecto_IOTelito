@@ -480,6 +480,9 @@ public class TaxiApiService {
         }
         Taxista taxista = taxistas.findById(taxistaId)
                 .orElseThrow(() -> ApiException.noEncontrado("No encontramos ese taxista."));
+        if (cuerpo.activo() && taxista.getEstadoSolicitud() != EstadoSolicitudTaxista.APROBADO) {
+            throw ApiException.conflicto("ESTADO_INVALIDO", "Solo puedes activar a un taxista aprobado.");
+        }
         Usuario usuario = taxista.getUsuario();
         usuario.setActivo(cuerpo.activo());
         if (!cuerpo.activo()) {
